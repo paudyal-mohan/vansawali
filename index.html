@@ -4517,7 +4517,7 @@ window.VANSAWALI_DATA = [
       };
       const putFile = async (path, base64Content, sha, message) => {
         // Contents API ले ~1MB भन्दा ठूलो file लिँदैन — ठूलो भए Git Data API (blob/tree/commit)
-        if (base64Content.length > 850000) {
+        if (base64Content.length > 990000) {
           const fail = async (label, res) => {
             const t = await res.text();
             throw new Error(`GitHub save fail (${label} ${res.status}) ${t.slice(0, 140)}`);
@@ -4528,28 +4528,33 @@ window.VANSAWALI_DATA = [
           });
           if (!r.ok) await fail('blob', r);
           const blob = await r.json();
-          r = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/main`, { headers });
-          if (!r.ok) await fail('ref', r);
-          const headSha = (await r.json()).object.sha;
-          r = await fetch(`https://api.github.com/repos/${repo}/git/commits/${headSha}`, { headers });
-          if (!r.ok) await fail('commit', r);
-          const baseTree = (await r.json()).tree.sha;
-          r = await fetch(`https://api.github.com/repos/${repo}/git/trees`, {
-            method: 'POST', headers,
-            body: JSON.stringify({ base_tree: baseTree, tree: [{ path, mode: '100644', type: 'blob', sha: blob.sha }] })
-          });
-          if (!r.ok) await fail('tree', r);
-          const tree = await r.json();
-          r = await fetch(`https://api.github.com/repos/${repo}/git/commits`, {
-            method: 'POST', headers,
-            body: JSON.stringify({ message, tree: tree.sha, parents: [headSha] })
-          });
-          if (!r.ok) await fail('newcommit', r);
-          const newCommit = await r.json();
-          r = await fetch(`https://api.github.com/repos/${repo}/git/refs/heads/main`, {
-            method: 'PATCH', headers, body: JSON.stringify({ sha: newCommit.sha })
-          });
-          if (!r.ok) await fail('refupdate', r);
+          // HEAD बीचमा सरेमा (अर्को tab को save) नयाँ HEAD मा retry गर्ने
+          for (let attempt = 1; attempt <= 3; attempt++) {
+            r = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/main`, { headers });
+            if (!r.ok) await fail('ref', r);
+            const headSha = (await r.json()).object.sha;
+            r = await fetch(`https://api.github.com/repos/${repo}/git/commits/${headSha}`, { headers });
+            if (!r.ok) await fail('commit', r);
+            const baseTree = (await r.json()).tree.sha;
+            r = await fetch(`https://api.github.com/repos/${repo}/git/trees`, {
+              method: 'POST', headers,
+              body: JSON.stringify({ base_tree: baseTree, tree: [{ path, mode: '100644', type: 'blob', sha: blob.sha }] })
+            });
+            if (!r.ok) await fail('tree', r);
+            const tree = await r.json();
+            r = await fetch(`https://api.github.com/repos/${repo}/git/commits`, {
+              method: 'POST', headers,
+              body: JSON.stringify({ message, tree: tree.sha, parents: [headSha] })
+            });
+            if (!r.ok) await fail('newcommit', r);
+            const newCommit = await r.json();
+            r = await fetch(`https://api.github.com/repos/${repo}/git/refs/heads/main`, {
+              method: 'PATCH', headers, body: JSON.stringify({ sha: newCommit.sha })
+            });
+            if (r.ok) return { content: { sha: blob.sha } };
+            if (attempt === 3) await fail('refupdate', r);
+            await r.text();
+          }
           return { content: { sha: blob.sha } };
         }
         const body = { message, content: base64Content, branch: 'main' };
@@ -4602,6 +4607,7 @@ window.VANSAWALI_DATA = [
           updatedBy: 'super-admin (website)',
           members
         };
+        showToast(lang === 'ne' ? 'Backup भयो — main data save हुँदैछ, tab नबन्द गर्नुहोस्…' : 'Backup done — saving main data, please keep this tab open…');
         await putFile(
           'data.json',
           b64utf8(JSON.stringify(payload, null, 2)),
