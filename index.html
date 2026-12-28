@@ -4397,6 +4397,32 @@ window.VANSAWALI_DATA = [
     try { lang = localStorage.getItem('paudel_lang') || 'ne'; } catch (e) {}
 
     // Main (single) database = data.json (GitHub repo). Purane browser-local edits ignore हुन्छन्।
+    // Generation shards: shards/gen-NN.json (compact) + manifest.json (version/count per shard)
+    function shardNumOf(m) {
+      const n = nepaliToNum(m['पुस्ता नं'] || '');
+      return n > 0 ? n : 1;
+    }
+    function shardPathFor(gen) {
+      return 'shards/gen-' + String(gen).padStart(2, '0') + '.json';
+    }
+    function buildShards(memberList) {
+      const byGen = new Map();
+      memberList.forEach(m => {
+        const g = shardNumOf(m);
+        if (!byGen.has(g)) byGen.set(g, []);
+        byGen.get(g).push(m);
+      });
+      const shards = [...byGen.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([gen, ms]) => ({
+          gen,
+          path: shardPathFor(gen),
+          count: ms.length,
+          content: b64utf8(JSON.stringify({ version: cloudVersion, members: ms }))
+        }));
+      return shards;
+    }
+
     async function initCloudData() {
       try { localStorage.removeItem('paudel_members_v1'); } catch (e) {}
       try {
@@ -4406,9 +4432,30 @@ window.VANSAWALI_DATA = [
           if (data && Array.isArray(data.members) && data.members.length) {
             members = data.members;
             cloudVersion = data.version || 1;
+            return;
           }
         }
       } catch (e) { /* offline/file:// — embedded fallback chal्छ */ }
+      // Sharded fallback: manifest ले जनाउने shards हरू merge गर्ने
+      try {
+        const mres = await fetch('manifest.json', { cache: 'no-store' });
+        if (!mres.ok) return;
+        const manifest = await mres.json();
+        const shardList = (manifest && Array.isArray(manifest.shards)) ? manifest.shards : [];
+        if (!shardList.length) return;
+        const loaded = [];
+        for (const sh of shardList) {
+          const p = sh.path || shardPathFor(sh.gen);
+          const sres = await fetch(p, { cache: 'no-store' });
+          if (!sres.ok) continue;
+          const sj = await sres.json();
+          if (sj && Array.isArray(sj.members)) loaded.push(...sj.members);
+        }
+        if (loaded.length) {
+          members = loaded;
+          cloudVersion = manifest.version || 1;
+        }
+      } catch (e) { /* offline/file:// */ }
     }
 
     // Login localStorage मा राखिन्छ — नयाँ tab/device मा पनि login बाँकी रहन्छ
@@ -4722,6 +4769,12 @@ window.VANSAWALI_DATA = [
           members
         };
         showToast(lang === 'ne' ? 'Backup + Save हुँदैछ, tab नबन्द गर्नुहोस्…' : 'Backing up & saving, please keep this tab open…');
+        const shards = buildShards(members);
+        const manifestObj = {
+          version: cloudVersion,
+          updatedAt: payload.updatedAt,
+          shards: shards.map(s => ({ gen: s.gen, path: s.path, count: s.count }))
+        };
         const backupFiles = [{ path: `backups/data-${stamp}.json`, content: String(cur.content || '').replace(/\s/g, '') }];
         // Backup rotation: backups/ मा अन्तिम 20 वटा मात्र (पुराना deletes यसै commit मा)
         try {
@@ -4737,6 +4790,8 @@ window.VANSAWALI_DATA = [
         await putFilesAtomic([
           ...backupFiles,
           ...photoFiles.map(f => ({ path: f.path, content: f.content })),
+          ...shards.map(s => ({ path: s.path, content: s.content })),
+          { path: 'manifest.json', content: b64utf8(JSON.stringify(manifestObj)) },
           { path: 'data.json', content: b64utf8(JSON.stringify(payload)) }
         ], `Update family data: ${reason} (v${cloudVersion}) + backup (${stamp})`);
         showToast(lang === 'ne' ? 'Save भयो! Backup सहित सबैलाई देखिनेछ।' : 'Saved with backup — visible to everyone!');
