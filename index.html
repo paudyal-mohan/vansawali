@@ -4567,6 +4567,21 @@ window.VANSAWALI_DATA = [
     }
 
     let committing = false;
+    let lastSaveError = '';
+
+    function mergeMember(local, remote) {
+      const out = Object.assign({}, remote, local);
+      const PRESERVE_FIELDS = ['पूरा नाम','पुस्ता नं','Parent ID','बुबा/आमाको नाम','लिङ्ग','जीवनसाथीको नाम','जीवनसाथीको लिङ्ग','जीवनसाथीको अवस्था','जन्म वर्ष','अवस्था','ठेगाना','कैफियत','photoUrl','spousePhotoUrl'];
+      PRESERVE_FIELDS.forEach(k => {
+        const lv = local[k];
+        const rv = remote[k];
+        const lEmpty = (lv === undefined || lv === null || String(lv).trim() === '');
+        const rFilled = (rv !== undefined && rv !== null && String(rv).trim() !== '');
+        if (lEmpty && rFilled) out[k] = rv;
+      });
+      return out;
+    }
+
     // Admin save = पहिले automatic backup, त्यसपछि नयाँ data.json commit (GitHub API)
     async function saveMembers(reason) {
       reason = reason || 'update family data';
@@ -4713,7 +4728,7 @@ window.VANSAWALI_DATA = [
         const now = new Date();
         const pad = n => String(n).padStart(2, '0');
         const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-        // १) पहिले server version check — stale tab भए backup नबनाई रोक्ने
+        // १) Server data पढ्ने — stale tab भए पनि safe merge गर्ने (कुनै record हराउँदैन)
         let serverVersion = 0;
         let cloudObj = null;
         try {
@@ -4721,33 +4736,21 @@ window.VANSAWALI_DATA = [
           cloudObj = JSON.parse(rawV);
           serverVersion = cloudObj.version || 0;
         } catch (e) { cloudObj = null; }
-        if (serverVersion > 0 && (cloudVersion || 0) < serverVersion) {
-          window._guardBlocked = true;
-          throw new Error(lang === 'ne'
-            ? `यो tab पुरानो छ (server v${serverVersion}) — यो tab बाट write रोकियो। Page refresh गर्नुहोस्, data सुरक्षित छ।`
-            : `This tab is stale (server v${serverVersion}) — write blocked. Please refresh the page; your data is safe.`);
-        }
-        // खाली fields सुरक्षा: पुरानो tab को खाली field ले cloud को भरेको data नहराओस्
-        // (edited member बाहेक सबैका खाली fields preserve हुन्छन्)
-        window._cloudMembersBackup = (cloudObj && cloudObj.members) || members;
-        if (!window._photoCleared && cloudObj) {
-          try {
-            const cloudById = {};
-            (cloudObj.members || []).forEach(x => { cloudById[x.ID] = x; });
-            const PRESERVE_FIELDS = ['पूरा नाम','पुस्ता नं','Parent ID','बुबा/आमाको नाम','लिङ्ग','जीवनसाथीको नाम','जीवनसाथीको लिङ्ग','जीवनसाथीको अवस्था','जन्म वर्ष','अवस्था','ठेगाना','कैफियत','photoUrl','spousePhotoUrl'];
-            members.forEach(m => {
-              const c = cloudById[m.ID];
-              if (!c) return;
-              if (window._editedMemberId && m.ID === window._editedMemberId) return;
-              PRESERVE_FIELDS.forEach(k => {
-                const mv = m[k]; const cv = c[k];
-                const mEmpty = (mv === undefined || mv === null || String(mv).trim() === '');
-                const cFilled = (cv !== undefined && cv !== null && String(cv).trim() !== '');
-                if (mEmpty && cFilled) m[k] = cv;
-              });
-            });
-          } catch (e) { /* cloud parse fail भए ignore */ }
-        }
+        const remoteMembers = (cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : [];
+        window._cloudMembersBackup = remoteMembers.length ? remoteMembers : members;
+        const localById = {};
+        members.forEach(m => { localById[m.ID] = m; });
+        const merged = [];
+        const seenIds = new Set();
+        remoteMembers.forEach(rm => {
+          seenIds.add(rm.ID);
+          const lm = localById[rm.ID];
+          if (!lm) { merged.push(rm); return; }
+          const useLocal = window._editedMemberId && lm.ID === window._editedMemberId;
+          merged.push(useLocal ? lm : mergeMember(lm, rm));
+        });
+        members.forEach(m => { if (!seenIds.has(m.ID)) merged.push(m); });
+        members = merged;
         // २) Main data update — backup + main एउटै commit (HEAD race छैन)
         cloudVersion = Math.max(cloudVersion || 1, serverVersion || 0) + 1;
         // Juxtaposed photos: dataURL लाई photos/ file मा, data.json मा path मात्र
@@ -4808,13 +4811,9 @@ window.VANSAWALI_DATA = [
             : 'Token lacks write permission. Create a new token with Contents: Read and write on repo vansawali.';
         }
         showToast((lang === 'ne' ? 'Save fail: ' : 'Save failed: ') + msg, 12000);
+        lastSaveError = msg;
         return false;
       } finally {
-        // Guard रोकिएको भए cloud data reload गरेर UI मिलाउने
-        if (window._guardBlocked) {
-          window._guardBlocked = false;
-          try { await initCloudData(); renderDashboard(); renderMembers(); renderTree(); } catch (_) {}
-        }
         committing = false;
       }
     }
@@ -5885,7 +5884,7 @@ window.VANSAWALI_DATA = [
         if (parentId !== origParentId && origGenNum > 0) {
           shiftDescendantGenerations(customId, (nepaliToNum(genLabel) || genNum) - origGenNum);
         }
-        showToast(lang==='ne'?'विवरण अपडेट भयो!':'Member updated!');
+        // Toast तुरुन्तै नदेखाउने — save भएपछि मात्र देखाइन्छ (savedOk पछि)
       } else {
         members.push({
           'सदस्य आईडी': customId,
@@ -5928,10 +5927,19 @@ window.VANSAWALI_DATA = [
         showToast(lang==='ne' ? `नयाँ सदस्य ${customId} थपियो!` + (addedKids ? ` (+${addedKids} सन्तान)` : '') + (collectedKids.skipped ? ` — नाम नभएका ${collectedKids.skipped} row छोडियो` : '') : `Added ${customId}!` + (addedKids ? ` (+${addedKids} children)` : '') + (collectedKids.skipped ? ` — ${collectedKids.skipped} unnamed row(s) skipped` : ''));
       }
 
+      lastSaveError = '';
       window._editedMemberId = editId || customId;
       const savedOk = await saveMembers(editId ? 'edit member' : 'add member');
       window._editedMemberId = null;
-      if (!savedOk) return;
+      if (!savedOk) {
+        if (lastSaveError) {
+          showToast(lastSaveError, 12000);
+        } else {
+          showToast(lang === 'ne' ? 'Save भएन — कृपया page refresh गरेर फेरि प्रयास गर्नुहोस्।' : 'Save failed — please refresh the page and try again.', 12000);
+        }
+        return;
+      }
+      if (editId) showToast(lang === 'ne' ? 'विवरण अपडेट भयो!' : 'Member updated!');
       closeModal('formModal');
       renderDashboard();
       renderMembers();
