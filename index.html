@@ -4504,6 +4504,21 @@ window.VANSAWALI_DATA = [
       return btoa(unescape(encodeURIComponent(str)));
     }
 
+    // Juxtaposed photo files: photos/M-xxx.jpg + photos/M-xxx-spouse.jpg
+    function photoFileFor(id, spouse) {
+      const safe = String(id || '').replace(/[^A-Za-z0-9_-]/g, '_');
+      return 'photos/' + safe + (spouse ? '-spouse' : '') + '.jpg';
+    }
+    function photoPathFor(url, id, spouse) {
+      if (!url) return '';
+      if (url.startsWith('data:')) return photoFileFor(id, spouse);
+      return url;
+    }
+    function dataUrlToB64(url) {
+      const i = String(url).indexOf(',');
+      return i >= 0 ? String(url).slice(i + 1) : '';
+    }
+
     let committing = false;
     // Admin save = पहिले automatic backup, त्यसपछि नयाँ data.json commit (GitHub API)
     async function saveMembers(reason) {
@@ -4683,6 +4698,18 @@ window.VANSAWALI_DATA = [
         }
         // २) Main data update — backup + main एउटै commit (HEAD race छैन)
         cloudVersion = Math.max(cloudVersion || 1, serverVersion || 0) + 1;
+        // Juxtaposed photos: dataURL लाई photos/ file मा, data.json मा path मात्र
+        const photoFiles = [];
+        members.forEach(m => {
+          if (m.photoUrl && String(m.photoUrl).startsWith('data:')) {
+            photoFiles.push({ path: photoFileFor(m.ID, false), content: dataUrlToB64(m.photoUrl) });
+            m.photoUrl = photoPathFor(m.photoUrl, m.ID, false);
+          }
+          if (m.spousePhotoUrl && String(m.spousePhotoUrl).startsWith('data:')) {
+            photoFiles.push({ path: photoFileFor(m.ID, true), content: dataUrlToB64(m.spousePhotoUrl) });
+            m.spousePhotoUrl = photoPathFor(m.spousePhotoUrl, m.ID, true);
+          }
+        });
         const payload = {
           version: cloudVersion,
           updatedAt: new Date().toISOString(),
@@ -4692,6 +4719,7 @@ window.VANSAWALI_DATA = [
         showToast(lang === 'ne' ? 'Backup + Save हुँदैछ, tab नबन्द गर्नुहोस्…' : 'Backing up & saving, please keep this tab open…');
         await putFilesAtomic([
           { path: `backups/data-${stamp}.json`, content: String(cur.content || '').replace(/\s/g, '') },
+          ...photoFiles.map(f => ({ path: f.path, content: f.content })),
           { path: 'data.json', content: b64utf8(JSON.stringify(payload, null, 2)) }
         ], `Update family data: ${reason} (v${cloudVersion}) + backup (${stamp})`);
         showToast(lang === 'ne' ? 'Save भयो! Backup सहित सबैलाई देखिनेछ।' : 'Saved with backup — visible to everyone!');
