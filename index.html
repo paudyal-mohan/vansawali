@@ -4598,6 +4598,7 @@ window.VANSAWALI_DATA = [
             const cloudObj = JSON.parse(raw);
             const cloudById = {};
             (cloudObj.members || []).forEach(x => { cloudById[x.ID] = x; });
+            window._cloudMembersBackup = cloudObj.members || members;
             members.forEach(m => {
               const c = cloudById[m.ID];
               if (c && c.photoUrl && !m.photoUrl) m.photoUrl = c.photoUrl;
@@ -4607,8 +4608,23 @@ window.VANSAWALI_DATA = [
             });
           } catch (e) { /* cloud parse fail भए ignore */ }
         }
+        // सुरक्षा: पुरानो tab ले नयाँ data माथि लेख्न नदिने (version पछाडि गए रोक्ने)
+        const serverVersion = (cur && cur.version) || 0;
+        {
+          let srvV = 0;
+          try {
+            const raw2 = decodeURIComponent(escape(atob(String(cur.content || '').replace(/\s/g, ''))));
+            srvV = (JSON.parse(raw2).version || 0);
+          } catch (e) { srvV = 0; }
+          if (srvV > 0 && (cloudVersion || 0) < srvV) {
+            members = (window._cloudMembersBackup || members);
+            throw new Error(lang === 'ne'
+              ? `यो tab पुरानो छ (server v${srvV}) — यो tab बाट write रोकियो। Page refresh गर्नुहोस्, data सुरक्षित छ।`
+              : `This tab is stale (server v${srvV}) — write blocked. Please refresh the page; your data is safe.`);
+          }
+        }
         // २) Main data update
-        cloudVersion = (cloudVersion || 1) + 1;
+        cloudVersion = Math.max(cloudVersion || 1, serverVersion || 0) + 1;
         const payload = {
           version: cloudVersion,
           updatedAt: new Date().toISOString(),
