@@ -4538,14 +4538,17 @@ window.VANSAWALI_DATA = [
         'Accept': 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28'
       };
-      // backup + main दुवै एउटै commit मा (HEAD race हटाउन)
-      const putFilesAtomic = async (files, message) => {
+      // backup + main (+ deletes) एउटै commit मा (HEAD race हटाउन)
+      const putFilesAtomic = async (list, message) => {
+        const files = (Array.isArray(list) ? list : []).filter(f => f && f.path);
+        const deletes = files.filter(f => f.delete).map(f => f.path);
+        const puts = files.filter(f => !f.delete);
         const fail = async (label, res) => {
           const t = await res.text();
           throw new Error(`GitHub save fail (${label} ${res.status}) ${t.slice(0, 140)}`);
         };
         const blobs = [];
-        for (const f of files) {
+        for (const f of puts) {
           let r = await fetch(`https://api.github.com/repos/${repo}/git/blobs`, {
             method: 'POST', headers,
             body: JSON.stringify({ content: f.content, encoding: 'base64' })
@@ -4562,11 +4565,13 @@ window.VANSAWALI_DATA = [
           r = await fetch(`https://api.github.com/repos/${repo}/git/commits/${headSha}`, { headers });
           if (!r.ok) { lastErr = await r.text(); break; }
           const baseTree = (await r.json()).tree.sha;
+          const treeItems = blobs.map(b => ({ path: b.path, mode: '100644', type: 'blob', sha: b.sha }));
+          deletes.forEach(p => treeItems.push({ path: p, mode: '100644', type: 'blob', sha: null }));
           r = await fetch(`https://api.github.com/repos/${repo}/git/trees`, {
             method: 'POST', headers,
             body: JSON.stringify({
               base_tree: baseTree,
-              tree: blobs.map(b => ({ path: b.path, mode: '100644', type: 'blob', sha: b.sha }))
+              tree: treeItems
             })
           });
           if (!r.ok) { lastErr = await r.text(); break; }
@@ -4580,7 +4585,7 @@ window.VANSAWALI_DATA = [
           r = await fetch(`https://api.github.com/repos/${repo}/git/refs/heads/main`, {
             method: 'PATCH', headers, body: JSON.stringify({ sha: newCommit.sha, force: false })
           });
-          if (r.ok) return { content: { sha: blobs[blobs.length - 1].sha } };
+          if (r.ok) return { content: { sha: (blobs[blobs.length - 1] || {}).sha } };
           lastErr = await r.text();
           await new Promise(res => setTimeout(res, attempt * 700));
         }
@@ -4717,10 +4722,22 @@ window.VANSAWALI_DATA = [
           members
         };
         showToast(lang === 'ne' ? 'Backup + Save हुँदैछ, tab नबन्द गर्नुहोस्…' : 'Backing up & saving, please keep this tab open…');
+        const backupFiles = [{ path: `backups/data-${stamp}.json`, content: String(cur.content || '').replace(/\s/g, '') }];
+        // Backup rotation: backups/ मा अन्तिम 20 वटा मात्र (पुराना deletes यसै commit मा)
+        try {
+          const br = await fetch(`https://api.github.com/repos/${repo}/contents/backups?ref=main`, { headers });
+          if (br.ok) {
+            const existing = (await br.json())
+              .filter(x => /^data-.+\.json$/.test(x.name || ''))
+              .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+            const keep = new Set(existing.slice(-19).map(x => x.path));
+            existing.forEach(x => { if (!keep.has(x.path)) backupFiles.push({ path: x.path, delete: true }); });
+          }
+        } catch (e) { /* rotation fail भए पनि save रोकिँदैन */ }
         await putFilesAtomic([
-          { path: `backups/data-${stamp}.json`, content: String(cur.content || '').replace(/\s/g, '') },
+          ...backupFiles,
           ...photoFiles.map(f => ({ path: f.path, content: f.content })),
-          { path: 'data.json', content: b64utf8(JSON.stringify(payload, null, 2)) }
+          { path: 'data.json', content: b64utf8(JSON.stringify(payload)) }
         ], `Update family data: ${reason} (v${cloudVersion}) + backup (${stamp})`);
         showToast(lang === 'ne' ? 'Save भयो! Backup सहित सबैलाई देखिनेछ।' : 'Saved with backup — visible to everyone!');
         return true;
