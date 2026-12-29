@@ -2923,9 +2923,10 @@
       const ssEdit = document.getElementById('fSpouseStatus');
       if (ssEdit) ssEdit.value = (m['जीवनसाथीको अवस्था'] === 'स्वर्गीय' || m.spouseStatus === 'स्वर्गीय') ? 'स्वर्गीय' : 'जीवित';
       const childSecEdit = document.getElementById('childrenSection');
-      if (childSecEdit) childSecEdit.style.display = 'none';
+      if (childSecEdit) childSecEdit.style.display = 'block';
       const childRowsEdit = document.getElementById('childrenRows');
       if (childRowsEdit) childRowsEdit.innerHTML = '';
+      addChildRow();
       childPhotos = {};
       pendingSpousePhotoData = m.spousePhotoUrl || m['जीवनसाथीको फोटो'] || '';
       updateSpousePhotoPreview(pendingSpousePhotoData, (m['जीवनसाथीको नाम'] || '📷').charAt(0));
@@ -3067,7 +3068,7 @@
       const origParentId = origMember ? (origMember['Parent ID'] || '') : '';
       const origGenNum = origMember ? nepaliToNum(origMember['पुस्ता नं']) : 0;
       // अघिल्लो fail भएको Save का unsaved member हरू हटाउने (retry मा double entry नहोस्)
-      if (!editId && Array.isArray(window._pendingAddIds) && window._pendingAddIds.length) {
+      if (Array.isArray(window._pendingAddIds) && window._pendingAddIds.length) {
         const pend = new Set(window._pendingAddIds);
         for (let i = members.length - 1; i >= 0; i--) {
           if (pend.has(members[i].ID)) members.splice(i, 1);
@@ -3096,6 +3097,7 @@
       if (submissionMode) { submitForApproval(name, parent, genLabel); return; }
       if (!(await requireAdmin(lang === 'ne' ? 'Save गर्ने' : 'Save Member'))) return;
 
+      let addedEditKids = 0;
       if (editId) {
         const m = members.find(x => x.ID === editId);
         // Update children's Parent ID if ID changed
@@ -3125,6 +3127,24 @@
         // Parent फेरेको भए descendant हरूको पुस्ता पनि त्यही फरकले shift गर्ने
         if (parentId !== origParentId && origGenNum > 0) {
           shiftDescendantGenerations(customId, (nepaliToNum(genLabel) || genNum) - origGenNum);
+        }
+        // Edit form का सन्तान rows — edited member का सन्तानका रूपमा थप्ने
+        const collectedEditKids = collectChildRows();
+        collectedEditKids.children.forEach(c => {
+          const nid = generateNextMemberId();
+          c['सदस्य आईडी'] = nid;
+          c.ID = nid;
+          c['Parent ID'] = customId;
+          c['बुबा/आमाको नाम'] = name;
+          c['पुस्ता नं'] = `पुस्ता ${numToNepali((nepaliToNum(genLabel) || genNum) + 1)}`;
+          c['Chart Node'] = `${c['पूरा नाम']} (${nid})`;
+          c['Chart Parent'] = `${name} (${customId})`;
+          members.push(c);
+          addedEditKids++;
+        });
+        if (addedEditKids) {
+          window._pendingAddIds = collectedEditKids.children.map(c => c.ID);
+          expandedNodes.add(customId);
         }
         // Toast तुरुन्तै नदेखाउने — save भएपछि मात्र देखाइन्छ (savedOk पछि)
       } else {
@@ -3183,7 +3203,7 @@
         return;
       }
       window._pendingAddIds = [];
-      if (editId) showToast(lang === 'ne' ? 'विवरण अपडेट भयो!' : 'Member updated!');
+      if (editId) showToast(lang === 'ne' ? 'विवरण अपडेट भयो!' + (addedEditKids ? ` (+${addedEditKids} सन्तान थपियो)` : '') : 'Member updated!' + (addedEditKids ? ` (+${addedEditKids} children added)` : ''));
       closeModal('formModal');
       renderDashboard();
       renderMembers();
