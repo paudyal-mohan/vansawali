@@ -3973,7 +3973,7 @@
       if (!officers.length) { ob.innerHTML = '<p style="color:var(--text-muted);">पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।</p>'; return; }
       ob.innerHTML = officers.map(o => `
         <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
-          <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none;">${escHtml(String(o.name || '?').charAt(0))}</div>
+          ${o.photoUrl ? `<img src="${escHtml(o.photoUrl)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;" />` : `<div style="width:40px;height:40px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none;">${escHtml(String(o.name || '?').charAt(0))}</div>`}
           <div style="min-width:0;">
             <div style="font-weight:700;">${escHtml(o.name)}${o.post ? ` <span style="font-size:11px;background:var(--primary-light);color:var(--primary);padding:2px 8px;border-radius:999px;font-weight:600;">${escHtml(o.post)}</span>` : ''}</div>
             ${o.note ? `<div style="font-size:12px;color:var(--text-muted);">${escHtml(o.note)}</div>` : ''}
@@ -3981,17 +3981,51 @@
         </div>`).join('');
     }
 
-    function addOfficerRow(nameVal, postVal, noteVal) {
+    function updateOfficerPreview(row) {
+      const boxEl = row.querySelector('.ab-of-photo-box');
+      if (!boxEl) return;
+      const p = row.dataset.photo || '';
+      if (p) boxEl.innerHTML = '<img src="' + escHtml(p) + '" alt="" style="width:100%;height:100%;object-fit:cover;" />';
+      else boxEl.textContent = '📷';
+    }
+
+    function handleOfficerPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const row = input.closest('.ab-officer-row');
+      if (!row) return;
+      compressPhotoFile(file, d => {
+        row.dataset.photo = d;
+        updateOfficerPreview(row);
+      }, 300, 0.82);
+    }
+
+    function clearOfficerPhoto(btn) {
+      const row = btn.closest('.ab-officer-row');
+      if (!row) return;
+      row.dataset.photo = '';
+      const fi = row.querySelector('input[type=file]');
+      if (fi) fi.value = '';
+      updateOfficerPreview(row);
+    }
+
+    function addOfficerRow(nameVal, postVal, noteVal, photoVal, idVal) {
       const box = document.getElementById('abOfficersRows');
       if (!box) return;
       const row = document.createElement('div');
       row.className = 'ab-officer-row';
       row.style.display = 'flex'; row.style.gap = '8px'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center';
-      row.innerHTML = '<input type="text" class="ab-of-name" placeholder="पूरा नाम" value="' + escHtml(nameVal || '') + '" style="flex:2 1 160px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
+      row.dataset.officerId = idVal || ('o' + Date.now().toString(36) + Math.floor(Math.random() * 10000));
+      row.dataset.photo = photoVal || '';
+      row.innerHTML = '<span class="ab-of-photo-box" style="width:44px;height:44px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none;overflow:hidden;">📷</span>' +
+        '<label class="tb-btn" style="cursor:pointer;">फोटो<input type="file" accept="image/*" style="display:none;" onchange="handleOfficerPhoto(this)" /></label>' +
+        '<button type="button" class="btn btn-secondary" title="फोटो हटाउने" onclick="clearOfficerPhoto(this)">✕</button>' +
+        '<input type="text" class="ab-of-name" placeholder="पूरा नाम" value="' + escHtml(nameVal || '') + '" style="flex:2 1 160px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
         '<input type="text" class="ab-of-post" placeholder="पद (जस्तै: अध्यक्ष)" value="' + escHtml(postVal || '') + '" style="flex:1 1 130px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
         '<input type="text" class="ab-of-note" placeholder="थप जानकारी (optional)" value="' + escHtml(noteVal || '') + '" style="flex:1 1 150px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
         '<button type="button" class="btn btn-secondary" onclick="this.parentElement.remove()">🗑️</button>';
       box.appendChild(row);
+      updateOfficerPreview(row);
     }
 
     function collectOfficerRows() {
@@ -3999,7 +4033,16 @@
       document.querySelectorAll('#abOfficersRows .ab-officer-row').forEach(row => {
         const name = row.querySelector('.ab-of-name').value.trim();
         if (!name) return;
-        out.push({ name, post: row.querySelector('.ab-of-post').value.trim(), note: row.querySelector('.ab-of-note').value.trim() });
+        const photo = row.dataset.photo || '';
+        const isData = photo.startsWith('data:');
+        out.push({
+          id: row.dataset.officerId || ('o' + Date.now().toString(36)),
+          name,
+          post: row.querySelector('.ab-of-post').value.trim(),
+          note: row.querySelector('.ab-of-note').value.trim(),
+          photoUrl: isData ? '' : photo,
+          photoData: isData ? photo : ''
+        });
       });
       return out;
     }
@@ -4010,7 +4053,7 @@
       const box = document.getElementById('abOfficersRows');
       if (box) box.innerHTML = '';
       const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers : [];
-      if (officers.length) officers.forEach(o => addOfficerRow(o.name || '', o.post || '', o.note || ''));
+      if (officers.length) officers.forEach(o => addOfficerRow(o.name || '', o.post || '', o.note || '', o.photoUrl || '', o.id || ''));
       else addOfficerRow();
     }
 
@@ -4042,13 +4085,24 @@
       showToast(lang === 'ne' ? 'Save हुँदैछ, tab नबन्द गर्नुहोस्…' : 'Saving…');
       try {
         const remote = await fetchAboutRemote();
+        const collected = collectOfficerRows();
+        const photoFiles = [];
+        const finalOfficers = collected.map(o => {
+          let photoUrl = o.photoUrl || '';
+          if (o.photoData) {
+            const p = 'officers/' + o.id + '.jpg';
+            photoFiles.push({ path: p, content: dataUrlToB64(o.photoData) });
+            photoUrl = p;
+          }
+          return { id: o.id, name: o.name, post: o.post, note: o.note, photoUrl };
+        });
         const outObj = {
           version: (remote.version || 0) + 1,
           updatedAt: new Date().toISOString(),
           historyHtml: sanitizeNewsHtml(document.getElementById('abHistory').innerHTML),
-          officers: collectOfficerRows()
+          officers: finalOfficers
         };
-        await putFilesAtomicStandalone([{ path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
+        await putFilesAtomicStandalone([...photoFiles, { path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
         aboutCache = outObj;
         renderAbout();
         showToast(lang === 'ne' ? 'हाम्रो बारेमा अपडेट भयो!' : 'About updated!');
