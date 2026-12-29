@@ -1928,15 +1928,6 @@
           try { return JSON.parse(decodeURIComponent(escape(atob(String(b64 || '').replace(/\s/g, ''))))); } catch (e) { return null; }
         };
         if (remoteB64) cloudObj = decodeB64Json(remoteB64);
-        if (!cloudObj && cur.sha) {
-          // data.json 1MB भन्दा ठूलो भए Contents API ले content दिँदैन — Blob API बाट लिने
-          const blobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${cur.sha}`, { headers });
-          if (blobRes.ok) {
-            const blobJson = await blobRes.json();
-            remoteB64 = String(blobJson.content || '').replace(/\s/g, '');
-            cloudObj = decodeB64Json(remoteB64);
-          }
-        }
         serverVersion = (cloudObj && cloudObj.version) || 0;
         // ठूलो data (करिब ४,३००+ सदस्य) भए scale mode: manifest version हेरेर merge base लिने
         const estBytes = JSON.stringify(members).length;
@@ -1980,6 +1971,16 @@
               serverVersion = manVersion;
             }
           } catch (e) { /* fail भए तल data.json base प्रयोग हुन्छ */ }
+        }
+        if (!cloudObj && cur.sha && !prevFullMembers) {
+          // data.json 1MB भन्दा ठूलो भए Contents API ले content दिँदैन — Blob API बाट लिने (scale mode मा fallback मात्र)
+          const blobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${cur.sha}`, { headers });
+          if (blobRes.ok) {
+            const blobJson = await blobRes.json();
+            remoteB64 = String(blobJson.content || '').replace(/\s/g, '');
+            cloudObj = decodeB64Json(remoteB64);
+            if (cloudObj) serverVersion = cloudObj.version || serverVersion;
+          }
         }
         const remoteMembers = prevFullMembers || ((cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : []);
         window._cloudMembersBackup = remoteMembers.length ? remoteMembers : members;
