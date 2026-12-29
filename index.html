@@ -59,6 +59,8 @@
       padding: 16px;
     }
 
+    .rich-editor:empty:before { content: attr(data-placeholder); color: #9aa3ab; pointer-events: none; }
+    .rich-editor:focus { outline: 2px solid var(--primary-light); }
     .toolbar-actions {
       display: flex;
       gap: 8px;
@@ -1263,7 +1265,7 @@
                 <button type="button" class="tb-btn" onclick="newsWrap('a')">लिङ्क</button>
                 <button type="button" class="tb-btn" onclick="newsClearFormat()">Format हटाउने</button>
               </div>
-              <textarea id="nfBody" rows="9" placeholder="सूचनाको विवरण लेख्नुहोस्… (माथिका बटनले format थपिन्छ)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;"></textarea>
+              <div id="nfBody" class="rich-editor" contenteditable="true" data-placeholder="सूचनाको विवरण लेख्नुहोस्… (माथिका बटनले format थपिन्छ)" style="width:100%;min-height:200px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
               <div>
                 <label style="font-size:13px;font-weight:600;">कभर फोटो (optional)</label><br/>
                 <input type="file" id="nfImage" accept="image/*" onchange="handleNewsCover(event)" />
@@ -1319,7 +1321,7 @@
               <button type="button" class="tb-btn" onclick="aboutWrap('ul')">सूची</button>
               <button type="button" class="tb-btn" onclick="aboutClearFormat()">Format हटाउने</button>
             </div>
-            <textarea id="abHistory" rows="8" placeholder="पौडेल वंशावलीको इतिहास लेख्नुहोस्…" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;"></textarea>
+            <div id="abHistory" class="rich-editor" contenteditable="true" data-placeholder="पौडेल वंशावलीको इतिहास लेख्नुहोस्…" style="width:100%;min-height:180px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
             <label style="font-size:13px;font-weight:600;">समितिका पदाधिकारीहरू (नाम + पद)</label>
             <div id="abOfficersRows" style="display:grid;gap:8px;"></div>
             <div>
@@ -3796,31 +3798,32 @@
       renderNewsList();
     }
 
-    function newsWrap(tag) {
-      const ta = document.getElementById('nfBody');
-      const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
-      const sel = ta.value.slice(s, e);
-      let ins = '';
-      if (tag === 'a') {
-        const url = prompt('लिङ्क URL (https://...)');
-        if (!url) return;
-        ins = '<a href="' + url.replace(/"/g, '&quot;') + '">' + (sel || 'लिङ्क') + '</a>';
-      } else if (tag === 'ul') {
-        ins = '<ul>\n<li>' + (sel || 'बुँदा') + '</li>\n</ul>';
-      } else {
-        ins = '<' + tag + '>' + (sel || 'यहाँ लेख्नुहोस्') + '</' + tag + '>';
-      }
-      ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
-      ta.focus();
-      ta.selectionStart = ta.selectionEnd = s + ins.length;
+    // Blogger-जस्तै rich editor: toolbar ले live formatting गर्छ (code देखिँदैन)
+    function richExec(editorId, cmd, val) {
+      const el = document.getElementById(editorId);
+      if (!el) return;
+      el.focus();
+      try { document.execCommand(cmd, false, val || null); } catch (e) {}
     }
+    function richWrap(editorId, tag) {
+      const el = document.getElementById(editorId);
+      if (!el) return;
+      el.focus();
+      try {
+        if (tag === 'strong') document.execCommand('bold', false, null);
+        else if (tag === 'em') document.execCommand('italic', false, null);
+        else if (tag === 'h3') document.execCommand('formatBlock', false, 'H3');
+        else if (tag === 'p') document.execCommand('formatBlock', false, 'P');
+        else if (tag === 'ul') document.execCommand('insertUnorderedList', false, null);
+        else if (tag === 'a') {
+          const url = prompt('लिङ्क URL (https://...)');
+          if (url) document.execCommand('createLink', false, url);
+        }
+      } catch (e) {}
+    }
+    function newsWrap(tag) { richWrap('nfBody', tag); }
 
-    function newsClearFormat() {
-      const ta = document.getElementById('nfBody');
-      const d = document.createElement('div');
-      d.innerHTML = ta.value;
-      ta.value = d.textContent;
-    }
+    function newsClearFormat() { richExec('nfBody', 'removeFormat'); }
 
     function updateNewsCoverPreview(src) {
       const img = document.getElementById('nfImagePreview');
@@ -3843,7 +3846,7 @@
       document.getElementById('nfCategory').value = 'सूचना';
       document.getElementById('nfDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('nfStatus').value = 'published';
-      document.getElementById('nfBody').value = '';
+      document.getElementById('nfBody').innerHTML = '';
       const fi = document.getElementById('nfImage');
       if (fi) fi.value = '';
       newsCoverData = '';
@@ -3861,7 +3864,7 @@
       document.getElementById('nfCategory').value = n.category || 'सूचना';
       document.getElementById('nfDate').value = n.date || '';
       document.getElementById('nfStatus').value = n.status || 'published';
-      document.getElementById('nfBody').value = n.body || '';
+      document.getElementById('nfBody').innerHTML = n.body || '';
       newsCoverData = '';
       newsCoverExisting = n.imageUrl || '';
       updateNewsCoverPreview(newsCoverExisting);
@@ -3891,7 +3894,7 @@
       if (newsSaving) return;
       if (!(await requireAdmin(lang === 'ne' ? 'सूचना Save गर्ने' : 'Save Notice'))) return;
       const title = document.getElementById('nfTitle').value.trim();
-      const bodyRaw = document.getElementById('nfBody').value;
+      const bodyRaw = document.getElementById('nfBody').innerHTML;
       if (!title) { showToast(lang === 'ne' ? 'शीर्षक लेख्नुहोस्' : 'Please enter a title'); return; }
       if (!bodyRaw.replace(/<[^>]*>/g, '').trim()) { showToast(lang === 'ne' ? 'विवरण लेख्नुहोस्' : 'Please write the notice body'); return; }
       newsSaving = true;
@@ -4003,7 +4006,7 @@
 
     function fillAboutForm() {
       const ta = document.getElementById('abHistory');
-      if (ta) ta.value = aboutCache.historyHtml || '';
+      if (ta) ta.innerHTML = aboutCache.historyHtml || '';
       const box = document.getElementById('abOfficersRows');
       if (box) box.innerHTML = '';
       const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers : [];
@@ -4011,24 +4014,9 @@
       else addOfficerRow();
     }
 
-    function aboutWrap(tag) {
-      const ta = document.getElementById('abHistory');
-      const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
-      const sel = ta.value.slice(s, e);
-      let ins = '';
-      if (tag === 'ul') ins = '<ul>\n<li>' + (sel || 'बुँदा') + '</li>\n</ul>';
-      else ins = '<' + tag + '>' + (sel || 'यहाँ लेख्नुहोस्') + '</' + tag + '>';
-      ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
-      ta.focus();
-      ta.selectionStart = ta.selectionEnd = s + ins.length;
-    }
+    function aboutWrap(tag) { richWrap('abHistory', tag); }
 
-    function aboutClearFormat() {
-      const ta = document.getElementById('abHistory');
-      const d = document.createElement('div');
-      d.innerHTML = ta.value;
-      ta.value = d.textContent;
-    }
+    function aboutClearFormat() { richExec('abHistory', 'removeFormat'); }
 
     async function fetchAboutRemote() {
       let token = null; try { token = getAdminToken(); } catch (e) {}
@@ -4057,7 +4045,7 @@
         const outObj = {
           version: (remote.version || 0) + 1,
           updatedAt: new Date().toISOString(),
-          historyHtml: sanitizeNewsHtml(document.getElementById('abHistory').value),
+          historyHtml: sanitizeNewsHtml(document.getElementById('abHistory').innerHTML),
           officers: collectOfficerRows()
         };
         await putFilesAtomicStandalone([{ path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
