@@ -1923,12 +1923,65 @@
         // १) Server data पढ्ने — stale tab भए पनि safe merge गर्ने (कुनै record हराउँदैन)
         let serverVersion = 0;
         let cloudObj = null;
-        try {
-          const rawV = decodeURIComponent(escape(atob(String(cur.content || '').replace(/\s/g, ''))));
-          cloudObj = JSON.parse(rawV);
-          serverVersion = cloudObj.version || 0;
-        } catch (e) { cloudObj = null; }
-        const remoteMembers = (cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : [];
+        let remoteB64 = String(cur.content || '').replace(/\s/g, '');
+        const decodeB64Json = (b64) => {
+          try { return JSON.parse(decodeURIComponent(escape(atob(String(b64 || '').replace(/\s/g, ''))))); } catch (e) { return null; }
+        };
+        if (remoteB64) cloudObj = decodeB64Json(remoteB64);
+        if (!cloudObj && cur.sha) {
+          // data.json 1MB भन्दा ठूलो भए Contents API ले content दिँदैन — Blob API बाट लिने
+          const blobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${cur.sha}`, { headers });
+          if (blobRes.ok) {
+            const blobJson = await blobRes.json();
+            remoteB64 = String(blobJson.content || '').replace(/\s/g, '');
+            cloudObj = decodeB64Json(remoteB64);
+          }
+        }
+        serverVersion = (cloudObj && cloudObj.version) || 0;
+        // ठूलो data (करिब ४,३००+ सदस्य) भए scale mode: manifest version हेरेर merge base लिने
+        const estBytes = JSON.stringify(members).length;
+        const largeMode = estBytes > 3000000;
+        let prevFullMembers = null;
+        if (largeMode) {
+          try {
+            const manRes = await fetch(`https://api.github.com/repos/${repo}/contents/manifest.json`, { headers });
+            const manJson = manRes.ok ? decodeB64Json((await manRes.json()).content || '') : null;
+            const manVersion = (manJson && manJson.version) || 0;
+            if (manVersion && manVersion === (cloudVersion || 0)) {
+              // Remote हाम्रो snapshot जस्तै — shardCache नै अघिल्लो अवस्था
+              prevFullMembers = [];
+              shardCache.forEach(ms => prevFullMembers.push(...ms));
+              serverVersion = manVersion;
+            } else if (manJson && Array.isArray(manJson.shards)) {
+              // अर्को device ले save गरेको छ — सबै shards Blob API बाट fresh लिने
+              const refRes = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/main`, { headers });
+              const headSha = refRes.ok ? (await refRes.json()).object.sha : null;
+              let treeEntries = [];
+              if (headSha) {
+                const comRes = await fetch(`https://api.github.com/repos/${repo}/git/commits/${headSha}`, { headers });
+                const baseTreeSha = comRes.ok ? (await comRes.json()).tree.sha : null;
+                if (baseTreeSha) {
+                  const treeRes = await fetch(`https://api.github.com/repos/${repo}/git/trees/${baseTreeSha}?recursive=1`, { headers });
+                  if (treeRes.ok) treeEntries = (await treeRes.json()).tree || [];
+                }
+              }
+              const shaByPath = {};
+              treeEntries.forEach(e => { shaByPath[e.path] = e.sha; });
+              const fetchedRemote = [];
+              for (const sh of manJson.shards) {
+                const bSha = shaByPath[sh.path];
+                if (!bSha) continue;
+                const bRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${bSha}`, { headers });
+                if (!bRes.ok) continue;
+                const sj = decodeB64Json((await bRes.json()).content || '');
+                if (sj && Array.isArray(sj.members)) fetchedRemote.push(...sj.members);
+              }
+              if (fetchedRemote.length) prevFullMembers = fetchedRemote;
+              serverVersion = manVersion;
+            }
+          } catch (e) { /* fail भए तल data.json base प्रयोग हुन्छ */ }
+        }
+        const remoteMembers = prevFullMembers || ((cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : []);
         window._cloudMembersBackup = remoteMembers.length ? remoteMembers : members;
         const localById = {};
         members.forEach(m => { localById[m.ID] = m; });
@@ -1970,7 +2023,7 @@
         // Changed shards मात्र पठाउने (unchanged shard हरू repo मै रहन्छन्)
         const changedGens = new Set();
         shards.forEach(s => {
-          const before = (cloudObj && cloudObj.members || [])
+          const before = (remoteMembers || [])
             .filter(rm => shardNumOf(rm) === s.gen);
           const nowMembers = members.filter(m => shardNumOf(m) === s.gen);
           if (before.length !== nowMembers.length || before.some((bm, i) => JSON.stringify(bm) !== JSON.stringify(nowMembers[i]))) {
@@ -1983,7 +2036,20 @@
           updatedAt: payload.updatedAt,
           shards: shards.map(s => ({ gen: s.gen, path: s.path, count: s.count }))
         };
-        const backupFiles = [{ path: `backups/data-${stamp}.json`, content: String(cur.content || '').replace(/\s/g, '') }];
+        const writeFullData = !largeMode || (cloudVersion % 100 === 0);
+        let backupFiles;
+        if (largeMode) {
+          const prevByGen = {};
+          changedGens.forEach(g => {
+            prevByGen[`gen-${g}`] = (prevFullMembers || remoteMembers || []).filter(rm => shardNumOf(rm) === g);
+          });
+          backupFiles = [{ path: 'backups/last-shard-backup.json', content: b64utf8(JSON.stringify({ stamp, version: serverVersion, shards: prevByGen })) }];
+          if (writeFullData) {
+            backupFiles.push({ path: `backups/data-${stamp}.json`, content: b64utf8(JSON.stringify({ version: serverVersion, updatedAt: payload.updatedAt, updatedBy: 'scale-mode full backup', members: prevFullMembers || remoteMembers })) });
+          }
+        } else {
+          backupFiles = [{ path: `backups/data-${stamp}.json`, content: remoteB64 }];
+        }
         // Backup rotation: backups/ मा अन्तिम 20 वटा मात्र (पुराना deletes यसै commit मा)
         try {
           const br = await fetch(`https://api.github.com/repos/${repo}/contents/backups?ref=main`, { headers });
@@ -2000,7 +2066,7 @@
           ...photoFiles.map(f => ({ path: f.path, content: f.content })),
           ...shardsToSend.map(s => ({ path: s.path, content: s.content })),
           { path: 'manifest.json', content: b64utf8(JSON.stringify(manifestObj)) },
-          { path: 'data.json', content: b64utf8(JSON.stringify(payload)) }
+          ...(writeFullData ? [{ path: 'data.json', content: b64utf8(JSON.stringify(payload)) }] : [])
         ], `Update family data: ${reason} (v${cloudVersion}) + backup (${stamp})`);
         // Save पछि cache refresh (खाली fields preserve भएका members सहित)
         shardCache = new Map();
