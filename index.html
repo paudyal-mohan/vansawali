@@ -1054,6 +1054,7 @@
         <button class="side-item nav-item-side" data-tab="members" onclick="switchTab('members')"><span class="nav-icon">👥</span><span class="js-nav-members">सदस्यहरू</span></button>
         <button class="side-item nav-item-side" data-tab="backup" onclick="switchTab('backup')"><span class="nav-icon">💾</span><span class="js-nav-backup">ब्याकअप</span></button>
         <button class="side-item nav-item-side" data-tab="news" onclick="switchTab('news')"><span class="nav-icon">📰</span><span class="js-nav-news">सूचना</span></button>
+        <button class="side-item nav-item-side" data-tab="about" onclick="switchTab('about')"><span class="nav-icon">ℹ️</span><span class="js-nav-about">बारेमा</span></button>
       </nav>
       <a class="side-download" href="https://github.com/paudyal-mohan/vansawali/releases/latest/download/Paudel-Vansawali.apk">
         <span class="sd-icon">📱</span>
@@ -1235,6 +1236,7 @@
           <div class="section-header">
             <span class="section-title" id="uiNewsTitle">📰 सूचना तथा समाचार</span>
           </div>
+          <button type="button" class="btn btn-primary admin-only" style="margin-bottom:12px;" onclick="document.getElementById('newsEditorWrap').scrollIntoView({behavior:'smooth'});document.getElementById('nfTitle').focus();">✍️ नयाँ सूचना लेख्नुहोस्</button>
           <div id="newsList"><p style="color:var(--text-muted);">लोड हुँदैछ…</p></div>
 
           <div class="backup-card admin-only" id="newsEditorWrap">
@@ -1289,6 +1291,46 @@
           </div>
         </div>
       </section>
+
+      <!-- Screen 6: About (हाम्रो बारेमा) -->
+      <section id="screen-about" class="screen">
+        <div class="section-header">
+          <span class="section-title">ℹ️ हाम्रो बारेमा</span>
+        </div>
+        <div class="backup-card">
+          <h3 style="margin-top:0;">📜 पौडेल वंशावलीको छोटो इतिहास</h3>
+          <div id="aboutHistoryBody" style="line-height:1.75;font-size:15px;">लोड हुँदैछ…</div>
+        </div>
+        <div class="backup-card">
+          <h3 style="margin-top:0;">👥 समितिका पदाधिकारीहरू</h3>
+          <div id="aboutOfficersList"><p style="color:var(--text-muted);">लोड हुँदैछ…</p></div>
+        </div>
+
+        <div class="backup-card admin-only" id="aboutEditorWrap">
+          <h3>✏️ हाम्रो बारेमा सम्पादन (Super Admin)</h3>
+          <div style="display:grid;gap:8px;">
+            <label style="font-size:13px;font-weight:600;">इतिहास / परिचय</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="tb-btn" onclick="aboutWrap('strong')"><b>B</b></button>
+              <button type="button" class="tb-btn" onclick="aboutWrap('em')"><i>I</i></button>
+              <button type="button" class="tb-btn" onclick="aboutWrap('h3')">शीर्षक</button>
+              <button type="button" class="tb-btn" onclick="aboutWrap('p')">अनुच्छेद</button>
+              <button type="button" class="tb-btn" onclick="aboutWrap('ul')">सूची</button>
+              <button type="button" class="tb-btn" onclick="aboutClearFormat()">Format हटाउने</button>
+            </div>
+            <textarea id="abHistory" rows="8" placeholder="पौडेल वंशावलीको इतिहास लेख्नुहोस्…" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;"></textarea>
+            <label style="font-size:13px;font-weight:600;">समितिका पदाधिकारीहरू (नाम + पद)</label>
+            <div id="abOfficersRows" style="display:grid;gap:8px;"></div>
+            <div>
+              <button type="button" class="btn btn-secondary" onclick="addOfficerRow()">➕ अर्को पदाधिकारी थप्नुहोस्</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="saveAbout()">Save गर्नुहोस्</button>
+              <button type="button" class="btn btn-secondary" onclick="fillAboutForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Floating Action Button -->
@@ -1315,6 +1357,10 @@
       <button class="nav-item" onclick="switchTab('news')" id="nav-news" data-tab="news">
         <span class="nav-icon">📰</span>
         <span id="uiNavNews">सूचना</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('about')" id="nav-about" data-tab="about">
+        <span class="nav-icon">ℹ️</span>
+        <span id="uiNavAbout">बारेमा</span>
       </button>
     </nav>
     </div><!-- /.main-col -->
@@ -1685,6 +1731,7 @@
         btn.title = isAdmin() ? 'Admin Logout' : 'Admin Login';
       }
       if (typeof renderNewsList === 'function') renderNewsList();
+      if (typeof renderAbout === 'function') renderAbout();
     }
 
     function toggleAdminPanel() {
@@ -2167,7 +2214,7 @@
         lblTotal: 'कुल सदस्य', lblGen: 'कुल पुस्ता', lblLiving: 'जीवित सदस्य',
         genBreakdownTitle: 'पुस्ता अनुसार विवरण',
         viewTreeLink: 'चार्ट हेर्नुहोस् →',
-        navDash: 'ड्यासबोर्ड', navTree: 'वंशावली ट्री', navMembers: 'सदस्यहरू', navBackup: 'ब्याकअप', navNews: 'सूचना',
+        navDash: 'ड्यासबोर्ड', navTree: 'वंशावली ट्री', navMembers: 'सदस्यहरू', navBackup: 'ब्याकअप', navNews: 'सूचना', navAbout: 'बारेमा',
         fAll: 'सबै', fLiving: 'जीवित', fDeceased: 'स्वर्गीय', fFemale: 'महिला',
         backupTitle: '📥 Google Sheets CSV ब्याकअप',
         backupDesc: 'यो बटन थिच्दा तपाईंको सम्पूर्ण वंशावली UTF-8 CSV फाइलको रूपमा डाउनलोड हुन्छ, जसलाई तपाईं सिधै Google Sheets मा खोल्न सक्नुहुन्छ।',
@@ -2187,7 +2234,7 @@
         lblTotal: 'Total Members', lblGen: 'Generations', lblLiving: 'Living',
         genBreakdownTitle: 'Generation Breakdown',
         viewTreeLink: 'View Tree →',
-        navDash: 'Dashboard', navTree: 'Family Tree', navMembers: 'Members', navBackup: 'Backup', navNews: 'News',
+        navDash: 'Dashboard', navTree: 'Family Tree', navMembers: 'Members', navBackup: 'Backup', navNews: 'News', navAbout: 'About',
         fAll: 'All', fLiving: 'Living', fDeceased: 'Deceased', fFemale: 'Female',
         backupTitle: '📥 Google Sheets CSV Backup',
         backupDesc: 'Download your entire family tree (including newly added members) as a UTF-8 CSV file ready for Google Sheets & Excel.',
@@ -2231,6 +2278,7 @@
       document.getElementById('uiNavMembers').textContent = t.navMembers;
       document.getElementById('uiNavBackup').textContent = t.navBackup;
       document.getElementById('uiNavNews').textContent = t.navNews;
+      document.getElementById('uiNavAbout').textContent = t.navAbout;
       document.getElementById('fAll').textContent = t.fAll;
       document.getElementById('fLiving').textContent = t.fLiving;
       document.getElementById('fDeceased').textContent = t.fDeceased;
@@ -2251,6 +2299,7 @@
       document.querySelectorAll('.js-nav-members').forEach(el => el.textContent = t.navMembers);
       document.querySelectorAll('.js-nav-backup').forEach(el => el.textContent = t.navBackup);
       document.querySelectorAll('.js-nav-news').forEach(el => el.textContent = t.navNews);
+      document.querySelectorAll('.js-nav-about').forEach(el => el.textContent = t.navAbout);
       renderDashboard();
       renderMembers();
     }
@@ -2262,6 +2311,7 @@
       if (tab === 'tree') renderTree();
       if (tab === 'members') renderMembers();
       if (tab === 'news') loadNotices();
+      if (tab === 'about') loadAbout(false);
     }
 
     function jumpToSearch(q) {
@@ -3895,6 +3945,129 @@
       } catch (e) { showToast('Delete fail: ' + e.message, 12000); }
     }
 
+    // ===== हाम्रो बारेमा (About) =====
+    let aboutCache = { version: 0, historyHtml: '', officers: [] };
+    let aboutSaving = false;
+
+    async function loadAbout(fillForm) {
+      try {
+        const res = await fetch('about.json?v=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) { const j = await res.json(); if (j && (Array.isArray(j.officers) || typeof j.historyHtml === 'string')) aboutCache = j; }
+      } catch (e) { /* offline */ }
+      renderAbout();
+      if (fillForm) fillAboutForm();
+    }
+
+    function renderAbout() {
+      const hb = document.getElementById('aboutHistoryBody');
+      if (hb) hb.innerHTML = aboutCache.historyHtml && String(aboutCache.historyHtml).trim()
+        ? aboutCache.historyHtml
+        : '<p style="color:var(--text-muted);">इतिहास विवरण छिट्टै यहाँ देखिनेछ।</p>';
+      const ob = document.getElementById('aboutOfficersList');
+      if (!ob) return;
+      const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers.filter(o => o && String(o.name || '').trim()) : [];
+      if (!officers.length) { ob.innerHTML = '<p style="color:var(--text-muted);">पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।</p>'; return; }
+      ob.innerHTML = officers.map(o => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none;">${escHtml(String(o.name || '?').charAt(0))}</div>
+          <div style="min-width:0;">
+            <div style="font-weight:700;">${escHtml(o.name)}${o.post ? ` <span style="font-size:11px;background:var(--primary-light);color:var(--primary);padding:2px 8px;border-radius:999px;font-weight:600;">${escHtml(o.post)}</span>` : ''}</div>
+            ${o.note ? `<div style="font-size:12px;color:var(--text-muted);">${escHtml(o.note)}</div>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    function addOfficerRow(nameVal, postVal, noteVal) {
+      const box = document.getElementById('abOfficersRows');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'ab-officer-row';
+      row.style.display = 'flex'; row.style.gap = '8px'; row.style.flexWrap = 'wrap'; row.style.alignItems = 'center';
+      row.innerHTML = '<input type="text" class="ab-of-name" placeholder="पूरा नाम" value="' + escHtml(nameVal || '') + '" style="flex:2 1 160px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
+        '<input type="text" class="ab-of-post" placeholder="पद (जस्तै: अध्यक्ष)" value="' + escHtml(postVal || '') + '" style="flex:1 1 130px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
+        '<input type="text" class="ab-of-note" placeholder="थप जानकारी (optional)" value="' + escHtml(noteVal || '') + '" style="flex:1 1 150px;padding:10px;border:1px solid var(--border);border-radius:8px;" />' +
+        '<button type="button" class="btn btn-secondary" onclick="this.parentElement.remove()">🗑️</button>';
+      box.appendChild(row);
+    }
+
+    function collectOfficerRows() {
+      const out = [];
+      document.querySelectorAll('#abOfficersRows .ab-officer-row').forEach(row => {
+        const name = row.querySelector('.ab-of-name').value.trim();
+        if (!name) return;
+        out.push({ name, post: row.querySelector('.ab-of-post').value.trim(), note: row.querySelector('.ab-of-note').value.trim() });
+      });
+      return out;
+    }
+
+    function fillAboutForm() {
+      const ta = document.getElementById('abHistory');
+      if (ta) ta.value = aboutCache.historyHtml || '';
+      const box = document.getElementById('abOfficersRows');
+      if (box) box.innerHTML = '';
+      const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers : [];
+      if (officers.length) officers.forEach(o => addOfficerRow(o.name || '', o.post || '', o.note || ''));
+      else addOfficerRow();
+    }
+
+    function aboutWrap(tag) {
+      const ta = document.getElementById('abHistory');
+      const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+      const sel = ta.value.slice(s, e);
+      let ins = '';
+      if (tag === 'ul') ins = '<ul>\n<li>' + (sel || 'बुँदा') + '</li>\n</ul>';
+      else ins = '<' + tag + '>' + (sel || 'यहाँ लेख्नुहोस्') + '</' + tag + '>';
+      ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = s + ins.length;
+    }
+
+    function aboutClearFormat() {
+      const ta = document.getElementById('abHistory');
+      const d = document.createElement('div');
+      d.innerHTML = ta.value;
+      ta.value = d.textContent;
+    }
+
+    async function fetchAboutRemote() {
+      let token = null; try { token = getAdminToken(); } catch (e) {}
+      const headers = token ? { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } : {};
+      const r = await fetch('https://api.github.com/repos/paudyal-mohan/vansawali/contents/about.json', { headers });
+      if (r.status === 404) return { version: 0, historyHtml: '', officers: [] };
+      if (!r.ok) throw new Error('about.json पाइएन (' + r.status + ')');
+      const cur = await r.json();
+      let obj = null;
+      const dec = (b64) => { try { return JSON.parse(decodeURIComponent(escape(atob(String(b64 || '').replace(/\s/g, ''))))); } catch (e) { return null; } };
+      if (cur.content) obj = dec(cur.content);
+      if (!obj && cur.sha) {
+        const br = await fetch('https://api.github.com/repos/paudyal-mohan/vansawali/git/blobs/' + cur.sha, { headers });
+        if (br.ok) obj = dec((await br.json()).content || '');
+      }
+      return obj && (Array.isArray(obj.officers) || typeof obj.historyHtml === 'string') ? obj : { version: 0, historyHtml: '', officers: [] };
+    }
+
+    async function saveAbout() {
+      if (aboutSaving) return;
+      if (!(await requireAdmin(lang === 'ne' ? 'About Save गर्ने' : 'Save About'))) return;
+      aboutSaving = true;
+      showToast(lang === 'ne' ? 'Save हुँदैछ, tab नबन्द गर्नुहोस्…' : 'Saving…');
+      try {
+        const remote = await fetchAboutRemote();
+        const outObj = {
+          version: (remote.version || 0) + 1,
+          updatedAt: new Date().toISOString(),
+          historyHtml: sanitizeNewsHtml(document.getElementById('abHistory').value),
+          officers: collectOfficerRows()
+        };
+        await putFilesAtomicStandalone([{ path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
+        aboutCache = outObj;
+        renderAbout();
+        showToast(lang === 'ne' ? 'हाम्रो बारेमा अपडेट भयो!' : 'About updated!');
+      } catch (e) {
+        showToast('Save fail: ' + e.message, 12000);
+      } finally { aboutSaving = false; }
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
     }
@@ -3933,6 +4106,7 @@
       if (lang === 'en') { lang = 'ne'; toggleLang(); }
       else { renderDashboard(); renderMembers(); }
       loadNotices();
+      loadAbout(true);
       await validateAdminSession();
     });
   </script>
