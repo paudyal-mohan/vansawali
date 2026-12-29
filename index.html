@@ -1777,17 +1777,22 @@
           const t = await res.text();
           throw new Error(`GitHub save fail (${label} ${res.status}) ${t.slice(0, 140)}`);
         };
-        const blobs = [];
-        for (const f of puts) {
-          let r = await fetch(`https://api.github.com/repos/${repo}/git/blobs`, {
-            method: 'POST', headers,
-            body: JSON.stringify({ content: f.content, encoding: 'base64' })
-          });
-          if (!r.ok) await fail('blob', r);
-          const blob = await r.json();
-          blobs.push({ path: f.path, sha: blob.sha });
+        const blobs = new Array(puts.length);
+        for (let i = 0; i < puts.length; i += 4) {
+          const chunk = puts.slice(i, i + 4);
+          await Promise.all(chunk.map(async (f, j) => {
+            const r = await fetch(`https://api.github.com/repos/${repo}/git/blobs`, {
+              method: 'POST', headers,
+              body: JSON.stringify({ content: f.content, encoding: 'base64' })
+            });
+            if (!r.ok) await fail('blob', r);
+            const blob = await r.json();
+            blobs[i + j] = { path: f.path, sha: blob.sha };
+          }));
         }
         let lastErr = '';
+        let cachedTreeEntries = null;
+        let cachedTreeSha = '';
         for (let attempt = 1; attempt <= 16; attempt++) {
           let r = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/main`, { headers });
           if (!r.ok) { lastErr = await r.text(); await new Promise(res => setTimeout(res, Math.min(6000, attempt * 900) + Math.floor(Math.random() * 1200))); continue; }
@@ -1797,9 +1802,15 @@
           const baseTree = (await r.json()).tree.sha;
           // base_tree प्रयोग गर्दा भर्खरको tree object नदेख्ने BadObjectState 422 आउँछ —
           // त्यसैले full recursive tree बनाएर base_tree बिना नयाँ tree बनाउने
-          r = await fetch(`https://api.github.com/repos/${repo}/git/trees/${baseTree}?recursive=1`, { headers });
-          if (!r.ok) { lastErr = await r.text(); await new Promise(res => setTimeout(res, Math.min(6000, attempt * 900) + Math.floor(Math.random() * 1200))); continue; }
-          const existingTree = await r.json();
+          let existingTree;
+          if (cachedTreeSha === baseTree && cachedTreeEntries) {
+            existingTree = cachedTreeEntries;
+          } else {
+            r = await fetch(`https://api.github.com/repos/${repo}/git/trees/${baseTree}?recursive=1`, { headers });
+            if (!r.ok) { lastErr = await r.text(); await new Promise(res => setTimeout(res, Math.min(6000, attempt * 900) + Math.floor(Math.random() * 1200))); continue; }
+            existingTree = await r.json();
+            if (existingTree && !existingTree.truncated) { cachedTreeEntries = existingTree; cachedTreeSha = baseTree; }
+          }
           let treePayload;
           if (existingTree && existingTree.truncated) {
             const treeItems = blobs.map(b => ({ path: b.path, mode: '100644', type: 'blob', sha: b.sha }));
