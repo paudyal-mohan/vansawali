@@ -3055,6 +3055,14 @@
       const origMember = editId ? members.find(x => x.ID === editId) : null;
       const origParentId = origMember ? (origMember['Parent ID'] || '') : '';
       const origGenNum = origMember ? nepaliToNum(origMember['पुस्ता नं']) : 0;
+      // अघिल्लो fail भएको Save का unsaved member हरू हटाउने (retry मा double entry नहोस्)
+      if (!editId && Array.isArray(window._pendingAddIds) && window._pendingAddIds.length) {
+        const pend = new Set(window._pendingAddIds);
+        for (let i = members.length - 1; i >= 0; i--) {
+          if (pend.has(members[i].ID)) members.splice(i, 1);
+        }
+        window._pendingAddIds = [];
+      }
       const duplicate = members.find(x => x.ID.toLowerCase() === customId.toLowerCase() && x.ID !== editId);
       if (duplicate) {
         if (!editId) {
@@ -3147,6 +3155,7 @@
         });
         if (parentId) expandedNodes.add(parentId);
         if (addedKids) expandedNodes.add(customId);
+        window._pendingAddIds = [customId, ...collectedKids.children.map(c => c.ID)];
         showToast(lang==='ne' ? `नयाँ सदस्य ${customId} थपियो!` + (addedKids ? ` (+${addedKids} सन्तान)` : '') + (collectedKids.skipped ? ` — नाम नभएका ${collectedKids.skipped} row छोडियो` : '') : `Added ${customId}!` + (addedKids ? ` (+${addedKids} children)` : '') + (collectedKids.skipped ? ` — ${collectedKids.skipped} unnamed row(s) skipped` : ''));
       }
 
@@ -3162,6 +3171,7 @@
         }
         return;
       }
+      window._pendingAddIds = [];
       if (editId) showToast(lang === 'ne' ? 'विवरण अपडेट भयो!' : 'Member updated!');
       closeModal('formModal');
       renderDashboard();
