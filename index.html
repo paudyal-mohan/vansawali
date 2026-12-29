@@ -3952,6 +3952,8 @@
     // ===== हाम्रो बारेमा (About) =====
     let aboutCache = { version: 0, historyHtml: '', officers: [] };
     let aboutSaving = false;
+    let aboutFormBaseVersion = -1;
+    let aboutFormBaseHistory = '';
 
     async function loadAbout(fillForm) {
       try {
@@ -4055,6 +4057,8 @@
       const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers : [];
       if (officers.length) officers.forEach(o => addOfficerRow(o.name || '', o.post || '', o.note || '', o.photoUrl || '', o.id || ''));
       else addOfficerRow();
+      aboutFormBaseVersion = aboutCache.version || 0;
+      aboutFormBaseHistory = aboutCache.historyHtml || '';
     }
 
     function aboutWrap(tag) { richWrap('abHistory', tag); }
@@ -4096,14 +4100,30 @@
           }
           return { id: o.id, name: o.name, post: o.post, note: o.note, photoUrl };
         });
+        let finalHistory = sanitizeNewsHtml(document.getElementById('abHistory').innerHTML);
+        // Stale-form merge: form भरिएपछि remote बदलिएको छ भने officers name अनुसार merge
+        // (blank/stale form ले remote officers कहिल्यै erase गर्दैन)
+        if ((remote.version || 0) !== aboutFormBaseVersion) {
+          const formNames = new Set(finalOfficers.map(o => String(o.name || '').trim()));
+          (remote.officers || []).forEach(ro => {
+            const nm = String(ro.name || '').trim();
+            if (nm && !formNames.has(nm)) {
+              finalOfficers.push({ id: ro.id || '', name: ro.name, post: ro.post || '', note: ro.note || '', photoUrl: ro.photoUrl || '' });
+            }
+          });
+          const userEditedHistory = finalHistory !== sanitizeNewsHtml(aboutFormBaseHistory || '');
+          if (!userEditedHistory && remote.historyHtml) finalHistory = remote.historyHtml;
+        }
         const outObj = {
           version: (remote.version || 0) + 1,
           updatedAt: new Date().toISOString(),
-          historyHtml: sanitizeNewsHtml(document.getElementById('abHistory').innerHTML),
+          historyHtml: finalHistory,
           officers: finalOfficers
         };
         await putFilesAtomicStandalone([...photoFiles, { path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
         aboutCache = outObj;
+        aboutFormBaseVersion = outObj.version || 0;
+        aboutFormBaseHistory = outObj.historyHtml || '';
         renderAbout();
         showToast(lang === 'ne' ? 'हाम्रो बारेमा अपडेट भयो!' : 'About updated!');
       } catch (e) {
