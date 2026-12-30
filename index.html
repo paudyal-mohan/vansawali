@@ -224,6 +224,10 @@
       gap: 14px;
       flex-wrap: wrap;
     }
+    .home-invocation { text-align: center; font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 15.5px; font-weight: 700; color: #7A1F1A; line-height: 1.6; padding: 14px 18px 4px; letter-spacing: .01em; }
+    .home-org-name { text-align: center; font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: clamp(26px, 5.2vw, 40px); font-weight: 800; color: #111111; line-height: 1.3; margin: 2px 0 0; letter-spacing: .01em; text-shadow: 0 1px 0 #fff; }
+    .home-slogan { text-align: center; font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: clamp(16px, 3vw, 21px); font-weight: 700; color: #7A1F1A; line-height: 1.5; margin: 6px 0 14px; }
+    .home-header-rule { height: 12px; margin: 0 18px 14px; background: repeating-linear-gradient(90deg, #7A1F1A 0 12px, #C9A227 12px 18px, #7A1F1A 18px 30px); border-top: 2px solid #7A1F1A; border-bottom: 2px solid #7A1F1A; }
     .hero-text { flex: 1; min-width: 200px; }
     .hero-logo {
       width: 104px;
@@ -1121,10 +1125,14 @@
     <main class="screen-container">
       <!-- Screen 0: Home (root /) -->
       <section id="screen-home" class="screen active">
+        <div class="home-invocation" id="uiHomeInvocation">॥ श्री गणेशाय नमः ॥ ॥ॐ कुलदेवतायै नमः॥ ॥ॐ वराय नमः॥ ॥ॐ नमो नारायणाय॥</div>
+        <div class="home-org-name" id="uiHomeOrgName">विश्व पौडेल वंशावली प्रतिष्ठान</div>
+        <div class="home-slogan" id="uiHomeSlogan">हाम्रो वंश, हाम्रो पहिचान, हाम्रो भविष्य</div>
+        <div class="home-header-rule" aria-hidden="true"></div>
         <div class="hero-card">
           <div class="hero-text">
-            <h2 id="uiHomeTitle">विश्व पौडेल वंशावली प्रतिष्ठान</h2>
-            <p id="uiHomeDesc">आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियानमा स्वागत छ। यहाँ सोम्नाथ आत्रेयदेखि आधुनिक पुस्तासम्मको डिजिटल वंशावली, सूचना तथा समाचार र हाम्रो बारेमा हेर्न सकिन्छ।</p>
+            <h2 id="uiHomeTitle">आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियान</h2>
+            <p id="uiHomeDesc">यस अभियानमा स्वागत छ। यहाँ सोम्नाथ आत्रेयदेखि आधुनिक पुस्तासम्मको डिजिटल वंशावली, सूचना तथा समाचार र हाम्रो बारेमा हेर्न सकिन्छ।</p>
             <div class="home-actions">
               <button type="button" class="btn btn-primary" onclick="switchTab('dashboard')" id="uiHomeBtnTree">🌳 वंशावली हेर्नुहोस्</button>
               <button type="button" class="btn btn-secondary" onclick="switchTab('news')" id="uiHomeBtnNews">📰 सूचना तथा समाचार</button>
@@ -2296,8 +2304,8 @@
         genBreakdownTitle: 'पुस्ता अनुसार विवरण',
         viewTreeLink: 'चार्ट हेर्नुहोस् →',
         navHome: 'गृहपृष्ठ', navDash: 'ड्यासबोर्ड', navTree: 'वंशावली ट्री', navMembers: 'सदस्यहरू', navBackup: 'ब्याकअप', navNews: 'सूचना', navAbout: 'बारेमा',
-        homeTitle: 'विश्व पौडेल वंशावली प्रतिष्ठान',
-        homeDesc: 'आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियानमा स्वागत छ। यहाँ सोम्नाथ आत्रेयदेखि आधुनिक पुस्तासम्मको डिजिटल वंशावली, सूचना तथा समाचार र हाम्रो बारेमा हेर्न सकिन्छ।',
+        homeTitle: 'आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियान',
+        homeDesc: 'यस अभियानमा स्वागत छ। यहाँ सोम्नाथ आत्रेयदेखि आधुनिक पुस्तासम्मको डिजिटल वंशावली, सूचना तथा समाचार र हाम्रो बारेमा हेर्न सकिन्छ।',
         homeBtnTree: '🌳 वंशावली हेर्नुहोस्',
         homeBtnNews: '📰 सूचना तथा समाचार',
         homeBtnAbout: 'ℹ️ हाम्रो बारेमा',
@@ -2403,8 +2411,8 @@
         genBreakdownTitle: 'Generation Breakdown',
         viewTreeLink: 'View Tree →',
         navHome: 'Home', navDash: 'Dashboard', navTree: 'Family Tree', navMembers: 'Members', navBackup: 'Backup', navNews: 'News', navAbout: 'About',
-        homeTitle: 'World Poudel Genealogy Foundation',
-        homeDesc: 'Welcome to the Atreya Gotra Paudel/Paudyal genealogy and history compilation campaign. View the digital family tree from Somnath Atreya to modern generations, news and notices, and About Us here.',
+        homeTitle: 'Atreya Gotra Paudel/Paudyal Genealogy & History Compilation Campaign',
+        homeDesc: 'Welcome to this campaign. View the digital family tree from Somnath Atreya to modern generations, news and notices, and About Us here.',
         homeBtnTree: '🌳 View Family Tree',
         homeBtnNews: '📰 News & Notices',
         homeBtnAbout: 'ℹ️ About Us',
