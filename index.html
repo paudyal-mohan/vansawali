@@ -1174,7 +1174,7 @@
           <button class="chip" onclick="setFilter('deceased', this)" id="fDeceased">स्वर्गीय</button>
           <button class="chip" onclick="setFilter('female', this)" id="fFemale">महिला</button>
           <select class="chip" id="genFilter" onchange="renderMembers()" style="outline:none;">
-            <option value="">सबै पुस्ता</option>
+            <option value="" id="genFilterAll">सबै पुस्ता</option>
           </select>
         </div>
         <div id="membersCountText" style="font-size:11px; color:var(--text-muted); margin-bottom:8px;"></div>
@@ -1187,9 +1187,9 @@
       <!-- Screen 4: Backup & Settings -->
       <section id="screen-backup" class="screen">
         <div class="backup-card" style="border-color:#F59E0B;background:linear-gradient(135deg,#FFF7ED,#FFFBEB);">
-          <h3>📱 Android App Download गर्नुहोस्</h3>
-          <p>Offline चल्ने, auto-update हुने Android app — Tree, खोज र photo हरू phone मै।<br/><span style="opacity:.85">Offline family tree app with auto-update — download free.</span></p>
-          <a class="btn btn-primary" style="width:100%;display:block;text-align:center;text-decoration:none;background:#D97706;" href="https://github.com/paudyal-mohan/vansawali/releases/latest/download/Paudel-Vansawali.apk">📱 Android App Download गर्नुहोस्</a>
+          <h3 id="uiAppCardTitle">📱 Android App Download गर्नुहोस्</h3>
+          <p id="uiAppCardDesc">Offline चल्ने, auto-update हुने Android app — Tree, खोज र photo हरू phone मै।<br/><span style="opacity:.85">Offline family tree app with auto-update — download free.</span></p>
+          <a class="btn btn-primary" id="uiAppCardBtn" style="width:100%;display:block;text-align:center;text-decoration:none;background:#D97706;" href="https://github.com/paudyal-mohan/vansawali/releases/latest/download/Paudel-Vansawali.apk">📱 Android App Download गर्नुहोस्</a>
         </div>
 
         <div class="backup-card admin-only">
@@ -1208,23 +1208,23 @@
           <h3 id="uiImportTitle">⬇️ CSV Import (Excel बाट)</h3>
           <p id="uiImportDesc">Excel मा सम्पादन गरेर Save As → CSV (UTF-8) गरेको file import गर्नुहोस्। Preview मा जाँच गरेर Confirm गर्नुहोस्। Import गर्दा हालको data बदलिन सक्छ — पहिले Export गरेर backup राख्नुहोस्।</p>
           <label class="tb-btn" style="display:inline-block;">
-            📁 <span>CSV file छान्नुहोस्…</span>
+            📁 <span id="uiImportBtn">CSV file छान्नुहोस्…</span>
             <input type="file" id="importFileInput" accept=".csv,text/csv" style="display:none;" onchange="handleImportFile(event)" />
           </label>
           <div id="importPreview" style="display:none; margin-top:12px;"></div>
         </div>
 
         <div class="backup-card">
-          <h3>➕ नयाँ सदस्य थप्नुहोस् — Approval Request</h3>
-          <p>Family member add गर्नु छ भने विवरण भरेर submission file बनाउनुहोस् र Super Admin लाई पठाउनुहोस्। Admin ले check गरेर approve गरेपछि मात्र data मुख्य database मा जोडिनेछ।<br/><span style="opacity:.85">Fill the form and create a submission file, then send it to the Super Admin (WhatsApp/email). It joins the main database only after approval.</span></p>
-          <button class="btn btn-secondary" style="width:100%;" onclick="openAddModal('M-141', true)">+ Add Member (Approval Request)</button>
+          <h3 id="uiSubmitTitle">➕ नयाँ सदस्य थप्नुहोस् — Approval Request</h3>
+          <p id="uiSubmitDesc">Family member add गर्नु छ भने विवरण भरेर submission file बनाउनुहोस् र Super Admin लाई पठाउनुहोस्। Admin ले check गरेर approve गरेपछि मात्र data मुख्य database मा जोडिनेछ।<br/><span style="opacity:.85">Fill the form and create a submission file, then send it to the Super Admin (WhatsApp/email). It joins the main database only after approval.</span></p>
+          <button class="btn btn-secondary" id="uiSubmitBtn" style="width:100%;" onclick="openAddModal('M-141', true)">+ Add Member (Approval Request)</button>
         </div>
 
         <div class="backup-card admin-only">
-          <h3>✅ Pending Submissions (Admin Approval)</h3>
-          <p>Submission JSON file छान्नुहोस्, विवरण check गर्नुहोस्, अनि Approve गर्नुहोस्। Approve गर्दा पहिले automatic backup बन्छ, त्यसपछि data मुख्य database मा जोडिन्छ।</p>
+          <h3 id="uiApprovalTitle">✅ Pending Submissions (Admin Approval)</h3>
+          <p id="uiApprovalDesc">Submission JSON file छान्नुहोस्, विवरण check गर्नुहोस्, अनि Approve गर्नुहोस्। Approve गर्दा पहिले automatic backup बन्छ, त्यसपछि data मुख्य database मा जोडिन्छ।</p>
           <label class="tb-btn" style="display:inline-block;">
-            📁 Submission file छान्नुहोस्…
+            <span id="uiApprovalBtn">📁 Submission file छान्नुहोस्…</span>
             <input type="file" id="submissionFileInput" accept=".json,application/json" style="display:none;" onchange="handleSubmissionFile(event)" />
           </label>
           <div id="approvalPreview" style="display:none; margin-top:12px;"></div>
@@ -1243,7 +1243,7 @@
           <div class="section-header">
             <span class="section-title" id="uiNewsTitle">📰 सूचना तथा समाचार</span>
           </div>
-          <button type="button" class="btn btn-primary admin-only" style="margin-bottom:12px;" onclick="document.getElementById('newsEditorWrap').scrollIntoView({behavior:'smooth'});document.getElementById('nfTitle').focus();">✍️ नयाँ सूचना लेख्नुहोस्</button>
+          <button type="button" class="btn btn-primary admin-only" id="uiNewsWriteBtn" style="margin-bottom:12px;" onclick="document.getElementById('newsEditorWrap').scrollIntoView({behavior:'smooth'});document.getElementById('nfTitle').focus();">✍️ नयाँ सूचना लेख्नुहोस्</button>
           <div id="newsList"><p style="color:var(--text-muted);">लोड हुँदैछ…</p></div>
 
           <div class="backup-card admin-only" id="newsEditorWrap">
@@ -1285,7 +1285,7 @@
         </div>
 
         <div id="newsArticleView" style="display:none;">
-          <button class="btn btn-secondary" onclick="showNewsList()">← सबै सूचना</button>
+          <button class="btn btn-secondary" id="uiNewsBackBtn" onclick="showNewsList()">← सबै सूचना</button>
           <div class="backup-card" style="margin-top:12px;">
             <div id="newsArticleMeta" style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"></div>
             <h2 id="newsArticleTitle" style="margin:0 0 10px 0;line-height:1.35;"></h2>
@@ -1302,22 +1302,22 @@
       <!-- Screen 6: About (हाम्रो बारेमा) -->
       <section id="screen-about" class="screen">
         <div class="section-header">
-          <span class="section-title">ℹ️ हाम्रो बारेमा</span>
+          <span class="section-title" id="uiAboutTitle">ℹ️ हाम्रो बारेमा</span>
         </div>
-        <button type="button" class="btn btn-primary admin-only" style="margin-bottom:12px;" onclick="document.getElementById('aboutEditorWrap').scrollIntoView({behavior:'smooth'});document.getElementById('abHistory').focus();">✏️ इतिहास/पदाधिकारी सम्पादन गर्नुहोस्</button>
+        <button type="button" class="btn btn-primary admin-only" id="uiAboutEditBtn" style="margin-bottom:12px;" onclick="document.getElementById('aboutEditorWrap').scrollIntoView({behavior:'smooth'});document.getElementById('abHistory').focus();">✏️ इतिहास/पदाधिकारी सम्पादन गर्नुहोस्</button>
         <div class="backup-card">
-          <h3 style="margin-top:0;">📜 पौडेल वंशावलीको छोटो इतिहास</h3>
+          <h3 style="margin-top:0;" id="uiAboutHistTitle">📜 पौडेल वंशावलीको छोटो इतिहास</h3>
           <div id="aboutHistoryBody" style="line-height:1.85;font-size:17px;color:#1F1A17;font-weight:500;">लोड हुँदैछ…</div>
         </div>
         <div class="backup-card">
-          <h3 style="margin-top:0;">👥 समितिका पदाधिकारीहरू</h3>
+          <h3 style="margin-top:0;" id="uiAboutOfficersTitle">👥 समितिका पदाधिकारीहरू</h3>
           <div id="aboutOfficersList"><p style="color:var(--text-muted);">लोड हुँदैछ…</p></div>
         </div>
 
         <div class="backup-card admin-only" id="aboutEditorWrap">
-          <h3>✏️ हाम्रो बारेमा सम्पादन (Super Admin)</h3>
+          <h3 id="uiAboutEditTitle">✏️ हाम्रो बारेमा सम्पादन (Super Admin)</h3>
           <div style="display:grid;gap:8px;">
-            <label style="font-size:13px;font-weight:600;">इतिहास / परिचय</label>
+            <label style="font-size:13px;font-weight:600;" id="uiAbHistLabel">इतिहास / परिचय</label>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="tb-btn" onclick="aboutWrap('strong')"><b>B</b></button>
               <button type="button" class="tb-btn" onclick="aboutWrap('em')"><i>I</i></button>
@@ -1327,13 +1327,13 @@
               <button type="button" class="tb-btn" onclick="aboutClearFormat()">Format हटाउने</button>
             </div>
             <div id="abHistory" class="rich-editor" contenteditable="true" data-placeholder="पौडेल वंशावलीको इतिहास लेख्नुहोस्…" style="width:100%;min-height:180px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
-            <label style="font-size:13px;font-weight:600;">समितिका पदाधिकारीहरू (नाम + पद)</label>
+            <label style="font-size:13px;font-weight:600;" id="uiAbOffLabel">समितिका पदाधिकारीहरू (नाम + पद)</label>
             <div id="abOfficersRows" style="display:grid;gap:8px;"></div>
             <div>
-              <button type="button" class="btn btn-secondary" onclick="addOfficerRow()">➕ अर्को पदाधिकारी थप्नुहोस्</button>
+              <button type="button" class="btn btn-secondary" id="uiAbAddBtn" onclick="addOfficerRow()">➕ अर्को पदाधिकारी थप्नुहोस्</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" onclick="saveAbout()">Save गर्नुहोस्</button>
+              <button type="button" class="btn btn-primary" id="uiAbSaveBtn" onclick="saveAbout()">Save गर्नुहोस्</button>
               <button type="button" class="btn btn-secondary" onclick="fillAboutForm()">Reset</button>
             </div>
           </div>
@@ -1377,8 +1377,8 @@
     <div class="modal-backdrop" id="adminModal" onclick="if(event.target===this) closeModal('adminModal')">
       <div class="modal-sheet">
         <div class="sheet-handle"></div>
-        <h3 style="margin-bottom:8px;">🔒 Admin Login (Super Admin)</h3>
-        <p style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:12px;">
+        <h3 style="margin-bottom:8px;" id="uiAdminTitle">🔒 Admin Login (Super Admin)</h3>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:12px;" id="uiAdminDesc">
           यो token GitHub बाट बनाएको Fine-grained Personal Access Token हो — जसमा यो repo
           (<strong>paudyal-mohan/vansawali</strong>) को <strong>Contents: Read/Write</strong> मात्र permission हुन्छ।
           Token तपाइँको browser session मा मात्र रहन्छ; यो कसैसँग share नगर्नुहोस्।
@@ -1389,7 +1389,7 @@
         </div>
         <div id="adminError" style="display:none;color:#B91C1C;font-size:12px;margin-bottom:10px;"></div>
         <div class="btn-row">
-          <button class="btn btn-secondary" onclick="closeModal('adminModal')">रद्द गर्नुहोस्</button>
+          <button class="btn btn-secondary" id="uiAdminCancel" onclick="closeModal('adminModal')">रद्द गर्नुहोस्</button>
           <button class="btn btn-primary" id="adminLoginBtn" onclick="loginAdmin()">Login गर्नुहोस्</button>
         </div>
       </div>
@@ -1401,25 +1401,25 @@
         <div class="sheet-handle"></div>
         <div style="text-align:center;">
           <img src="assets/logo.png" alt="" style="width:60px;height:60px;object-fit:contain;">
-          <h3 style="margin:6px 0 4px;color:var(--primary-dark);">🙏 वंशावली अभियानलाई साथ दिनुहोस्</h3>
-          <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:0 0 12px;">यो हजुरको स्वेच्छाले गर्ने योगदान हो — रकम मात्र होइन, तपाईंसँग भएका पुस्तक, टिपोट, फोटो-कागजातहरू र ज्ञान पनि वंशावलीको विकास र संरक्षणमा ठूलो सहयोग हुन्छ। आफ्नो क्षमता अनुसार जुनसुकै तवरले योगदान गर्नुहोस्।</p>
+          <h3 style="margin:6px 0 4px;color:var(--primary-dark);" id="uiContributeTitle">🙏 वंशावली अभियानलाई साथ दिनुहोस्</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin:0 0 12px;" id="uiContributeDesc">यो हजुरको स्वेच्छाले गर्ने योगदान हो — रकम मात्र होइन, तपाईंसँग भएका पुस्तक, टिपोट, फोटो-कागजातहरू र ज्ञान पनि वंशावलीको विकास र संरक्षणमा ठूलो सहयोग हुन्छ। आफ्नो क्षमता अनुसार जुनसुकै तवरले योगदान गर्नुहोस्।</p>
         </div>
         <div class="form-group">
-          <label>तपाईंको नाम *</label>
+          <label id="uiContributeNameLbl">तपाईंको नाम *</label>
           <input type="text" id="contributeName" placeholder="तपाईंको नाम">
         </div>
         <div class="form-group">
-          <label>योगदान रकम (रू) — ऐच्छिक</label>
+          <label id="uiContributeAmtLbl">योगदान रकम (रू) — ऐच्छिक</label>
           <input type="number" id="contributeAmount" placeholder="रकम (सामग्री/ज्ञान भए खाली छोड्नुहोस्)" min="1">
         </div>
         <div class="form-group contribute-form">
-          <label>सन्देश (ऐच्छिक)</label>
+          <label id="uiContributeMsgLbl">सन्देश (ऐच्छिक)</label>
           <textarea id="contributeMsg" rows="2" placeholder="तपाईंसँग भएको पुस्तक/टिपोट/सामग्री बारे लेख्नुहोस्"></textarea>
         </div>
-        <a class="wa-send-btn" href="#" target="_blank" rel="noopener" onclick="return sendContributeWhatsApp(event)">💬 WhatsApp मा पठाउनुहोस्</a>
-        <p style="font-size:12px;color:var(--text-muted);text-align:center;line-height:1.55;margin-top:10px;">Reply मा हामी तपाईंले आग्रह गरे अनुसारको payment details पठाइदिनेछौं।</p>
+        <a class="wa-send-btn" id="uiContributeSend" href="#" target="_blank" rel="noopener" onclick="return sendContributeWhatsApp(event)">💬 WhatsApp मा पठाउनुहोस्</a>
+        <p style="font-size:12px;color:var(--text-muted);text-align:center;line-height:1.55;margin-top:10px;" id="uiContributeNote">Reply मा हामी तपाईंले आग्रह गरे अनुसारको payment details पठाइदिनेछौं।</p>
         <div class="btn-row">
-          <button class="btn btn-secondary" onclick="closeModal('contributeModal')">बन्द गर्नुहोस्</button>
+          <button class="btn btn-secondary" id="uiContributeClose" onclick="closeModal('contributeModal')">बन्द गर्नुहोस्</button>
         </div>
       </div>
     </div>
@@ -1492,10 +1492,10 @@
         <div class="photo-upload-row">
           <div class="photo-preview-circle" id="fSpousePhotoPreview">📷</div>
           <div style="flex:1;">
-            <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;">जीवनसाथीको फोटो (Spouse Photo)</div>
+            <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;" id="lblFSpousePhoto">जीवनसाथीको फोटो (Spouse Photo)</div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <label class="tb-btn" style="display:inline-block; margin:0;">
-                📁 <span>फोटो छान्नुहोस्</span>
+                📁 <span id="lblChooseSpousePhoto">फोटो छान्नुहोस्</span>
                 <input type="file" id="fSpousePhotoInput" accept="image/*" style="display:none;" onchange="handleSpousePhotoUpload(event)" />
               </label>
               <button type="button" class="tb-btn" onclick="clearSpousePhoto()" id="btnClearSpousePhoto" style="display:none;">✖ हटाउनुहोस्</button>
@@ -1531,26 +1531,26 @@
           <input type="text" id="fNote" placeholder="थप जानकारी" />
         </div>
         <div id="childrenSection" style="display:none; margin-top:6px; margin-bottom:12px;">
-          <h4 style="font-size:14px; margin-bottom:4px;">👨‍👩‍👧‍👦 सन्तानहरू — एकै पटक Entry</h4>
-          <p style="font-size:11.5px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
+          <h4 style="font-size:14px; margin-bottom:4px;" id="uiChildrenTitle">👨‍👩‍👧‍👦 सन्तानहरू — एकै पटक Entry</h4>
+          <p style="font-size:11.5px; color:var(--text-muted); line-height:1.5; margin-bottom:10px;" id="uiChildrenDesc">
             माथि पहिलो सन्तान भर्नुहोस्, बाँकी भाइबहिनीहरू (एउटै बुबा/आमाका सन्तान) यहीँ एकै पटक थप्नुहोस् —
             सबै एउटै Parent मा जान्छन्, पटक-पटक Add Child गर्नु पर्दैन। खाली row आफैँ हट्छ।
           </p>
           <div id="childrenRows"></div>
-          <button type="button" class="btn btn-secondary" style="width:100%;" onclick="addChildRow()">➕ अर्को सन्तान थप्नुहोस्</button>
+          <button type="button" class="btn btn-secondary" id="uiChildrenAdd" style="width:100%;" onclick="addChildRow()">➕ अर्को सन्तान थप्नुहोस्</button>
         </div>
         <div id="requesterFields" style="display:none;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <div class="form-group">
-              <label>तपाईंको नाम (Your Name)*</label>
+              <label id="uiReqNameLbl">तपाईंको नाम (Your Name)*</label>
               <input type="text" id="subRequesterName" placeholder="नाम" />
             </div>
             <div class="form-group">
-              <label>तपाईंको Email*</label>
+              <label id="uiReqEmailLbl">तपाईंको Email*</label>
               <input type="email" id="subRequesterEmail" placeholder="you@example.com" />
             </div>
           </div>
-          <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">यो विवरण Super Admin लाई पठाउने submission file मा जान्छ। Admin ले approve गरेपछि मात्र data मुख्य database मा जोडिनेछ।</p>
+          <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;" id="uiReqDesc">यो विवरण Super Admin लाई पठाउने submission file मा जान्छ। Admin ले approve गरेपछि मात्र data मुख्य database मा जोडिनेछ।</p>
         </div>
         <div class="btn-row">
           <button class="btn btn-secondary" onclick="closeModal('formModal')" id="btnCancelForm">रद्द गर्नुहोस्</button>
@@ -2232,7 +2232,84 @@
         btnAddNew: '+ नयाँ सदस्य थप्नुहोस्',
         resetTitle: '🔄 डेटा रिफ्रेश',
         resetDesc: 'Cloud बाट सबैभन्दा ताजा डेटा फेरि लोड गर्नुहोस्। यसले local view मात्र refresh गर्छ, cloud data बदलिँदैन।',
-        btnReset: 'Cloud बाट ताजा डेटा लोड गर्नुहोस्'
+        btnReset: 'Cloud बाट ताजा डेटा लोड गर्नुहोस्',
+        searchDashPh: '🔍 नाम वा ID (जस्तै: M-141, रामचन्द्र) खोज्नुहोस्...',
+        searchMemberPh: '🔍 नाम, ID वा जीवनसाथी खोज्नुहोस्...',
+        allGensOpt: 'सबै पुस्ता',
+        moreBtn: 'थप देखाउनुहोस्',
+        appCardTitle: '📱 Android App Download गर्नुहोस्',
+        appCardDesc: 'Offline चल्ने, auto-update हुने Android app — Tree, खोज र photo हरू phone मै।<br/><span style="opacity:.85">Offline family tree app with auto-update — download free.</span>',
+        appCardBtn: '📱 Android App Download गर्नुहोस्',
+        importTitle: '⬇️ CSV Import (Excel बाट)',
+        importDesc: 'Excel मा सम्पादन गरेर Save As → CSV (UTF-8) गरेको file import गर्नुहोस्। Preview मा जाँच गरेर Confirm गर्नुहोस्। Import गर्दा हालको data बदलिन सक्छ — पहिले Export गरेर backup राख्नुहोस्।',
+        importBtn: '📁 CSV file छान्नुहोस्…',
+        submitTitle: '➕ नयाँ सदस्य थप्नुहोस् — Approval Request',
+        submitDesc: 'Family member add गर्नु छ भने विवरण भरेर submission file बनाउनुहोस् र Super Admin लाई पठाउनुहोस्। Admin ले check गरेर approve गरेपछि मात्र data मुख्य database मा जोडिनेछ।',
+        submitBtn: '+ सदस्य थप्नुहोस् (अनुमोदन अनुरोध)',
+        approvalTitle: '✅ Pending Submissions (Admin Approval)',
+        approvalDesc: 'Submission JSON file छान्नुहोस्, विवरण check गर्नुहोस्, अनि Approve गर्नुहोस्। Approve गर्दा पहिले automatic backup बन्छ, त्यसपछि data मुख्य database मा जोडिन्छ।',
+        approvalBtn: '📁 Submission file छान्नुहोस्…',
+        newsTitle: '📰 सूचना तथा समाचार',
+        newsNewTitle: '✍️ नयाँ सूचना लेख्नुहोस्',
+        newsEditTitle: '✏️ सूचना सम्पादन',
+        newsWriteBtn: '✍️ नयाँ सूचना लेख्नुहोस्',
+        newsBackBtn: '← सबै सूचना',
+        newsSaveBtn: 'प्रकाशित गर्नुहोस्',
+        newsEmpty: 'अहिले कुनै सूचना छैन।',
+        aboutTitle: 'ℹ️ हाम्रो बारेमा',
+        aboutHistTitle: '📜 पौडेल वंशावलीको छोटो इतिहास',
+        aboutOfficersTitle: '👥 समितिका पदाधिकारीहरू',
+        aboutEditBtn: '✏️ इतिहास/पदाधिकारी सम्पादन गर्नुहोस्',
+        aboutEditTitle: '✏️ हाम्रो बारेमा सम्पादन (Super Admin)',
+        abHistLabel: 'इतिहास / परिचय',
+        abOffLabel: 'समितिका पदाधिकारीहरू (नाम + पद)',
+        abAddBtn: '➕ अर्को पदाधिकारी थप्नुहोस्',
+        abSaveBtn: 'Save गर्नुहोस्',
+        abHistEmpty: 'इतिहास विवरण छिट्टै यहाँ देखिनेछ।',
+        abOffEmpty: 'पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।',
+        adminTitle: '🔒 Admin Login (Super Admin)',
+        adminDesc: 'यो token GitHub बाट बनाएको Fine-grained Personal Access Token हो — जसमा यो repo (<strong>paudyal-mohan/vansawali</strong>) को <strong>Contents: Read/Write</strong> मात्र permission हुन्छ। Token तपाइँको browser session मा मात्र रहन्छ; यो कसैसँग share नगर्नुहोस्।',
+        adminCancel: 'रद्द गर्नुहोस्',
+        adminLogin: 'Login गर्नुहोस्',
+        contributeTitle: '🙏 वंशावली अभियानलाई साथ दिनुहोस्',
+        contributeDesc: 'यो हजुरको स्वेच्छाले गर्ने योगदान हो — रकम मात्र होइन, तपाईंसँग भएका पुस्तक, टिपोट, फोटो-कागजातहरू र ज्ञान पनि वंशावलीको विकास र संरक्षणमा ठूलो सहयोग हुन्छ। आफ्नो क्षमता अनुसार जुनसुकै तवरले योगदान गर्नुहोस्।',
+        contributeNameLbl: 'तपाईंको नाम *',
+        contributeAmtLbl: 'योगदान रकम (रू) — ऐच्छिक',
+        contributeMsgLbl: 'सन्देश (ऐच्छिक)',
+        contributeSend: '💬 WhatsApp मा पठाउनुहोस्',
+        contributeNote: 'Reply मा हामी तपाईंले आग्रह गरे अनुसारको payment details पठाइदिनेछौं।',
+        contributeClose: 'बन्द गर्नुहोस्',
+        lblPhoto: 'गोल प्रोफाइल फोटो (Profile Photo)',
+        lblChoosePhoto: 'फोटो छान्नुहोस्',
+        lblClearPhoto: '✖ हटाउनुहोस्',
+        lblMemberId: 'सदस्य ID (Member ID)*',
+        lblGeneration: 'पुस्ता नं (Generation)*',
+        lblName: 'पूरा नाम (Full Name)*',
+        lblParent: 'बुबा/आमा छान्नुहोस् (Parent)',
+        lblGender: 'लिङ्ग (Gender)',
+        lblStatus: 'अवस्था (Status)',
+        lblSpouse: 'जीवनसाथी (Spouse)',
+        lblSpouseGender: 'जीवनसाथीको लिङ्ग (Spouse Gender)',
+        lblSpouseStatus: 'जीवनसाथीको अवस्था (Spouse Status)',
+        lblBirth: 'जन्म वर्ष (Birth Year)',
+        lblAddress: 'ठेगाना (Address)',
+        lblNote: 'कैफियत (Notes)',
+        lblSpousePhoto: 'जीवनसाथीको फोटो (Spouse Photo)',
+        lblChooseSpousePhoto: 'फोटो छान्नुहोस्',
+        childrenTitle: '👨‍👩‍👧‍👦 सन्तानहरू — एकै पटक Entry',
+        childrenDesc: 'माथि पहिलो सन्तान भर्नुहोस्, बाँकी भाइबहिनीहरू (एउटै बुबा/आमाका सन्तान) यहीँ एकै पटक थप्नुहोस् — सबै एउटै Parent मा जान्छन्, पटक-पटक Add Child गर्नु पर्दैन। खाली row आफैँ हट्छ।',
+        childrenAdd: '➕ अर्को सन्तान थप्नुहोस्',
+        reqNameLbl: 'तपाईंको नाम (Your Name)*',
+        reqEmailLbl: 'तपाईंको Email*',
+        reqDesc: 'यो विवरण Super Admin लाई पठाउने submission file मा जान्छ। Admin ले approve गरेपछि मात्र data मुख्य database मा जोडिनेछ।',
+        formCancel: 'रद्द गर्नुहोस्',
+        formSave: 'सुरक्षित गर्नुहोस्',
+        phName: 'उदाहरण: रामचन्द्र पौडेल',
+        phSpouse: 'जीवनसाथीको नाम',
+        phBirth: 'उदा: 2058',
+        phAddress: 'जिल्ला / पालिका',
+        phNote: 'थप जानकारी',
+        phTotal: (n) => `${n} सदस्य फेला परे`
       },
       en: {
         appTitle: 'Paudel Vansawali',
@@ -2252,7 +2329,84 @@
         btnAddNew: '+ Add New Member',
         resetTitle: '🔄 Refresh Data',
         resetDesc: 'Reload the latest data from cloud. This only refreshes the local view; cloud data is unchanged.',
-        btnReset: 'Reload Latest Data from Cloud'
+        btnReset: 'Reload Latest Data from Cloud',
+        searchDashPh: '🔍 Search name or ID (e.g. M-141, Ramchandra)...',
+        searchMemberPh: '🔍 Search name, ID or spouse...',
+        allGensOpt: 'All Generations',
+        moreBtn: 'Show More',
+        appCardTitle: '📱 Download the Android App',
+        appCardDesc: 'Offline Android app with auto-update — tree, search and photos on your phone.',
+        appCardBtn: '📱 Download Android App',
+        importTitle: '⬇️ CSV Import (from Excel)',
+        importDesc: 'Edit in Excel, Save As → CSV (UTF-8), then import the file here. Check the preview and confirm. Importing may replace current data — export a backup first.',
+        importBtn: '📁 Choose CSV file…',
+        submitTitle: '➕ Add New Member — Approval Request',
+        submitDesc: 'To add a family member, fill the form and create a submission file, then send it to the Super Admin (WhatsApp/email). It joins the main database only after approval.',
+        submitBtn: '+ Add Member (Approval Request)',
+        approvalTitle: '✅ Pending Submissions (Admin Approval)',
+        approvalDesc: 'Choose a submission JSON file, review it, then Approve. Approval first creates an automatic backup, then adds the data to the main database.',
+        approvalBtn: '📁 Choose submission file…',
+        newsTitle: '📰 News & Notices',
+        newsNewTitle: '✍️ Write a New Notice',
+        newsEditTitle: '✏️ Edit Notice',
+        newsWriteBtn: '✍️ Write a New Notice',
+        newsBackBtn: '← All Notices',
+        newsSaveBtn: 'Publish',
+        newsEmpty: 'No notices yet.',
+        aboutTitle: 'ℹ️ About Us',
+        aboutHistTitle: '📜 Brief History of the Paudel Family Tree',
+        aboutOfficersTitle: '👥 Committee Officers',
+        aboutEditBtn: '✏️ Edit History / Officers',
+        aboutEditTitle: '✏️ Edit About (Super Admin)',
+        abHistLabel: 'History / Introduction',
+        abOffLabel: 'Committee Officers (Name + Post)',
+        abAddBtn: '➕ Add Another Officer',
+        abSaveBtn: 'Save',
+        abHistEmpty: 'History will appear here soon.',
+        abOffEmpty: 'Officer details will appear here soon.',
+        adminTitle: '🔒 Admin Login (Super Admin)',
+        adminDesc: 'This is a Fine-grained Personal Access Token created on GitHub — with <strong>Contents: Read/Write</strong> permission for this repo (<strong>paudyal-mohan/vansawali</strong>) only. The token stays in your browser session; never share it with anyone.',
+        adminCancel: 'Cancel',
+        adminLogin: 'Login',
+        contributeTitle: '🙏 Support the Family Tree Campaign',
+        contributeDesc: 'This is a voluntary contribution — not only money: books, notes, photo documents and knowledge you have also greatly help the development and preservation of the family tree. Contribute in any way you can.',
+        contributeNameLbl: 'Your Name *',
+        contributeAmtLbl: 'Contribution Amount (Rs.) — optional',
+        contributeMsgLbl: 'Message (optional)',
+        contributeSend: '💬 Send via WhatsApp',
+        contributeNote: 'In reply, we will send payment details as you request.',
+        contributeClose: 'Close',
+        lblPhoto: 'Round Profile Photo',
+        lblChoosePhoto: 'Choose Photo',
+        lblClearPhoto: '✖ Remove',
+        lblMemberId: 'Member ID*',
+        lblGeneration: 'Generation*',
+        lblName: 'Full Name*',
+        lblParent: 'Select Parent',
+        lblGender: 'Gender',
+        lblStatus: 'Status',
+        lblSpouse: 'Spouse',
+        lblSpouseGender: 'Spouse Gender',
+        lblSpouseStatus: 'Spouse Status',
+        lblBirth: 'Birth Year',
+        lblAddress: 'Address',
+        lblNote: 'Notes',
+        lblSpousePhoto: 'Spouse Photo',
+        lblChooseSpousePhoto: 'Choose Photo',
+        childrenTitle: '👨‍👩‍👧‍👦 Children — Add All at Once',
+        childrenDesc: 'Fill the first child above, then add the remaining siblings (same parents) here at once — all go under the same Parent, no need to use Add Child repeatedly. Empty rows are removed automatically.',
+        childrenAdd: '➕ Add Another Child',
+        reqNameLbl: 'Your Name*',
+        reqEmailLbl: 'Your Email*',
+        reqDesc: 'This information goes into the submission file sent to the Super Admin. Data joins the main database only after the Admin approves it.',
+        formCancel: 'Cancel',
+        formSave: 'Save',
+        phName: 'Example: Ramchandra Paudel',
+        phSpouse: 'Spouse name',
+        phBirth: 'e.g. 2058',
+        phAddress: 'District / Municipality',
+        phNote: 'Additional information',
+        phTotal: (n) => `Showing ${n} members`
       }
     };
 
@@ -2271,7 +2425,14 @@
     function toggleLang() {
       lang = lang === 'ne' ? 'en' : 'ne';
       try { localStorage.setItem('paudel_lang', lang); } catch (e) {}
+      applyLangUI();
+    }
+
+    function applyLangUI() {
       const t = TEXT[lang];
+      const lt = document.getElementById('langToggle');
+      if (lt) lt.textContent = lang === 'en' ? 'EN / ने' : 'EN / ने';
+      document.documentElement.lang = lang === 'en' ? 'en' : 'ne';
       document.getElementById('uiAppTitle').textContent = t.appTitle;
       document.getElementById('uiAppSub').textContent = t.appSub;
       document.getElementById('uiHeroTitle').textContent = t.heroTitle;
@@ -2308,8 +2469,84 @@
       document.querySelectorAll('.js-nav-backup').forEach(el => el.textContent = t.navBackup);
       document.querySelectorAll('.js-nav-news').forEach(el => el.textContent = t.navNews);
       document.querySelectorAll('.js-nav-about').forEach(el => el.textContent = t.navAbout);
+      const byIdText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const byIdPh = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
+      byIdPh('dashSearch', t.searchDashPh);
+      byIdPh('memberSearch', t.searchMemberPh);
+      byIdText('genFilterAll', t.allGensOpt);
+      byIdText('membersMoreBtn', t.moreBtn);
+      byIdText('uiAppCardTitle', t.appCardTitle);
+      byIdText('uiAppCardDesc', t.appCardDesc);
+      byIdText('uiAppCardBtn', t.appCardBtn);
+      byIdText('uiImportTitle', t.importTitle);
+      byIdText('uiImportDesc', t.importDesc);
+      byIdText('uiImportBtn', t.importBtn);
+      byIdText('uiSubmitTitle', t.submitTitle);
+      byIdText('uiSubmitDesc', t.submitDesc);
+      byIdText('uiSubmitBtn', t.submitBtn);
+      byIdText('uiApprovalTitle', t.approvalTitle);
+      byIdText('uiApprovalDesc', t.approvalDesc);
+      byIdText('uiApprovalBtn', t.approvalBtn);
+      byIdText('uiNewsTitle', t.newsTitle);
+      byIdText('uiNewsWriteBtn', t.newsWriteBtn);
+      byIdText('uiNewsBackBtn', t.newsBackBtn);
+      byIdText('uiAboutTitle', t.aboutTitle);
+      byIdText('uiAboutHistTitle', t.aboutHistTitle);
+      byIdText('uiAboutOfficersTitle', t.aboutOfficersTitle);
+      byIdText('uiAboutEditBtn', t.aboutEditBtn);
+      byIdText('uiAboutEditTitle', t.aboutEditTitle);
+      byIdText('uiAbHistLabel', t.abHistLabel);
+      byIdText('uiAbOffLabel', t.abOffLabel);
+      byIdText('uiAbAddBtn', t.abAddBtn);
+      byIdText('uiAbSaveBtn', t.abSaveBtn);
+      byIdText('uiAdminTitle', t.adminTitle);
+      byIdText('uiAdminDesc', t.adminDesc);
+      byIdText('uiAdminCancel', t.adminCancel);
+      byIdText('adminLoginBtn', t.adminLogin);
+      byIdText('uiContributeTitle', t.contributeTitle);
+      byIdText('uiContributeDesc', t.contributeDesc);
+      byIdText('uiContributeNameLbl', t.contributeNameLbl);
+      byIdText('uiContributeAmtLbl', t.contributeAmtLbl);
+      byIdText('uiContributeMsgLbl', t.contributeMsgLbl);
+      byIdText('uiContributeSend', t.contributeSend);
+      byIdText('uiContributeNote', t.contributeNote);
+      byIdText('uiContributeClose', t.contributeClose);
+      byIdText('lblFPhoto', t.lblPhoto);
+      byIdText('lblChoosePhoto', t.lblChoosePhoto);
+      byIdText('btnClearPhoto', t.lblClearPhoto);
+      byIdText('lblFMemberId', t.lblMemberId);
+      byIdText('lblFGeneration', t.lblGeneration);
+      byIdText('lblFName', t.lblName);
+      byIdText('lblFParent', t.lblParent);
+      byIdText('lblFGender', t.lblGender);
+      byIdText('lblFStatus', t.lblStatus);
+      byIdText('lblFSpouse', t.lblSpouse);
+      byIdText('lblFSpouseGender', t.lblSpouseGender);
+      byIdText('lblFSpouseStatus', t.lblSpouseStatus);
+      byIdText('lblFBirth', t.lblBirth);
+      byIdText('lblFAddress', t.lblAddress);
+      byIdText('lblFNote', t.lblNote);
+      byIdText('lblFSpousePhoto', t.lblSpousePhoto);
+      byIdText('lblChooseSpousePhoto', t.lblChooseSpousePhoto);
+      byIdText('btnClearSpousePhoto', t.lblClearPhoto);
+      byIdText('uiChildrenTitle', t.childrenTitle);
+      byIdText('uiChildrenDesc', t.childrenDesc);
+      byIdText('uiChildrenAdd', t.childrenAdd);
+      byIdText('uiReqNameLbl', t.reqNameLbl);
+      byIdText('uiReqEmailLbl', t.reqEmailLbl);
+      byIdText('uiReqDesc', t.reqDesc);
+      byIdText('btnClearPhoto', t.lblClearPhoto);
+      byIdText('btnCancelForm', t.formCancel);
+      byIdText('btnSaveForm', t.formSave);
+      byIdPh('fName', t.phName);
+      byIdPh('fSpouse', t.phSpouse);
+      byIdPh('fBirth', t.phBirth);
+      byIdPh('fAddress', t.phAddress);
+      byIdPh('fNote', t.phNote);
       renderDashboard();
       renderMembers();
+      if (typeof renderNewsList === 'function') renderNewsList();
+      if (typeof renderAbout === 'function') renderAbout();
     }
 
     function switchTab(tab) {
@@ -2489,7 +2726,7 @@
       const visible = filtered.slice(0, membersVisibleCount);
 
       document.getElementById('membersCountText').textContent =
-        lang === 'ne' ? `${filtered.length} सदस्य फेला परे` : `Showing ${filtered.length} members`;
+        TEXT[lang].phTotal(filtered.length);
 
       document.getElementById('membersList').innerHTML = visible.map(m => {
         const isLiving = m['अवस्था'] === 'जीवित';
@@ -2678,7 +2915,7 @@
         <div class="detail-grid">
           <div class="detail-item"><div class="detail-label">${lang==='ne'?'बुबा/आमा':'Parent'}</div><div class="detail-val">${m['बुबा/आमाको नाम'] || '—'}</div></div>
           <div class="detail-item"><div class="detail-label">${lang==='ne'?'लिङ्ग':'Gender'}</div><div class="detail-val">${m['लिङ्ग'] || '—'}</div></div>
-          <div class="detail-item"><div class="detail-label">${lang==='ne'?'जीवनसाथी':'Spouse'}</div><div class="detail-val">${m['जीवनसाथीको नाम'] ? m['जीवनसाथीको नाम'] + ' (' + ((m['जीवनसाथीको लिङ्ग'] === 'पुरुष' || m.spouseGender === 'पुरुष') ? 'पुरुष' : 'महिला') + ' • ' + ((m['जीवनसाथीको अवस्था'] === 'स्वर्गीय' || m.spouseStatus === 'स्वर्गीय') ? 'स्वर्गीय' : 'जीवित') + ')' : '—'}</div></div>
+          <div class="detail-item"><div class="detail-label">${lang==='ne'?'जीवनसाथी':'Spouse'}</div><div class="detail-val">${m['जीवनसाथीको नाम'] ? m['जीवनसाथीको नाम'] + ' (' + ((m['जीवनसाथीको लिङ्ग'] === 'पुरुष' || m.spouseGender === 'पुरुष') ? 'पुरुष' : 'महिला') + ' • ' + ((m['जीवनसाथीको अवस्था'] === 'स्वर्गीय' || m.spouseStatus === 'स्वर्गीय') ? (lang==='ne' ? 'स्वर्गीय' : 'Deceased') : (lang==='ne' ? 'जीवित' : 'Living')) + ')' : '—'}</div></div>
           <div class="detail-item"><div class="detail-label">${lang==='ne'?'जन्म वर्ष':'Birth Year'}</div><div class="detail-val">${m['जन्म वर्ष'] || '—'}</div></div>
           <div class="detail-item"><div class="detail-label">${lang==='ne'?'ठेगाना':'Address'}</div><div class="detail-val">${m['ठेगाना'] || '—'}</div></div>
           <div class="detail-item"><div class="detail-label">${lang==='ne'?'कैफियत':'Notes'}</div><div class="detail-val">${m['कैफियत'] || '—'}</div></div>
@@ -2823,12 +3060,12 @@
       div.dataset.idx = idx;
       div.innerHTML = `
         <div class="child-row-head">
-          <span>👶 सन्तान <span class="child-row-no">1</span></span>
-          <button type="button" class="tb-btn" onclick="removeChildRow(this)">✖ हटाउनुहोस्</button>
+          <span>👶 ${lang === 'ne' ? 'सन्तान' : 'Child'} <span class="child-row-no">1</span></span>
+          <button type="button" class="tb-btn" onclick="removeChildRow(this)">✖ ${lang === 'ne' ? 'हटाउनुहोस्' : 'Remove'}</button>
         </div>
         <div class="form-group">
-          <label>पूरा नाम *</label>
-          <input type="text" class="cf-name" placeholder="सन्तानको नाम" />
+          <label>${lang === 'ne' ? 'पूरा नाम *' : 'Full Name *'}</label>
+          <input type="text" class="cf-name" placeholder="${lang === 'ne' ? 'सन्तानको नाम' : "Child's name"}" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
@@ -2847,19 +3084,19 @@
           </div>
         </div>
         <div class="form-group">
-          <label>जीवनसाथीको नाम (Spouse)</label>
-          <input type="text" class="cf-spouse" placeholder="जीवनसाथीको नाम (छैन भने खाली)" />
+          <label>${lang === 'ne' ? 'जीवनसाथीको नाम (Spouse)' : 'Spouse Name'}</label>
+          <input type="text" class="cf-spouse" placeholder="${lang === 'ne' ? 'जीवनसाथीको नाम (छैन भने खाली)' : 'Spouse name (leave blank if none)'}" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
-            <label>जीवनसाथीको लिङ्ग</label>
+            <label>${lang === 'ne' ? 'जीवनसाथीको लिङ्ग' : 'Spouse Gender'}</label>
             <select class="cf-spouse-gender">
               <option value="महिला" selected>महिला (Female)</option>
               <option value="पुरुष">पुरुष (Male)</option>
             </select>
           </div>
           <div class="form-group">
-            <label>जीवनसाथीको अवस्था</label>
+            <label>${lang === 'ne' ? 'जीवनसाथीको अवस्था' : 'Spouse Status'}</label>
             <select class="cf-spouse-status">
               <option value="जीवित" selected>जीवित (Living)</option>
               <option value="स्वर्गीय">स्वर्गीय (Deceased)</option>
@@ -2868,17 +3105,17 @@
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
-            <label>जन्म वर्ष (Birth Year)</label>
-            <input type="text" class="cf-birth" placeholder="उदा: 2058" />
+            <label>${lang === 'ne' ? 'जन्म वर्ष (Birth Year)' : 'Birth Year'}</label>
+            <input type="text" class="cf-birth" placeholder="${lang === 'ne' ? 'उदा: 2058' : 'e.g. 2058'}" />
           </div>
           <div class="form-group">
-            <label>ठेगाना (Address)</label>
-            <input type="text" class="cf-address" placeholder="जिल्ला / पालिका" />
+            <label>${lang === 'ne' ? 'ठेगाना (Address)' : 'Address'}</label>
+            <input type="text" class="cf-address" placeholder="${lang === 'ne' ? 'जिल्ला / पालिका' : 'District / Municipality'}" />
           </div>
         </div>
         <div class="form-group">
-          <label>कैफियत (Notes)</label>
-          <input type="text" class="cf-note" placeholder="थप जानकारी" />
+          <label>${lang === 'ne' ? 'कैफियत (Notes)' : 'Notes'}</label>
+          <input type="text" class="cf-note" placeholder="${lang === 'ne' ? 'थप जानकारी' : 'Additional information'}" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="photo-upload-row" style="margin-bottom:0;">
@@ -4171,7 +4408,7 @@
     // Init
     maybeShowIosHint();
     initCloudData().then(async () => {
-      if (lang === 'en') { lang = 'ne'; toggleLang(); }
+      if (lang === 'en') applyLangUI();
       else { renderDashboard(); renderMembers(); }
       loadNotices();
       loadAbout(true);
