@@ -1437,7 +1437,7 @@
     </div><!-- /.main-col -->
 
     <!-- आत्मीय अपिल — website खोल्दा पहिले देखिने popup -->
-    <div class="appeal-backdrop" id="appealModal" role="dialog" aria-modal="true" aria-labelledby="appealTitle">
+    <div class="appeal-backdrop" id="appealModal" role="dialog" aria-modal="true" aria-labelledby="appealTitle" onclick="closeAppealPopup(event)">
       <div class="appeal-sheet" style="cursor:pointer;" title="बन्द गर्न छुनुहोस्">
         <div class="appeal-letterhead">
           <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
@@ -4464,17 +4464,31 @@
       }
       const btn = document.getElementById('appealCloseBtn');
       // जहाँ छोए पनि बन्द हुने (button, sheet, backdrop) — capture phase मा पनि काम गर्छ
-      modal.addEventListener('click', closeAppealPopup, true);
-      modal.addEventListener('touchend', closeAppealPopup, { capture: true, passive: true });
+      if (!modal.dataset.appealBound) {
+        modal.dataset.appealBound = '1';
+        modal.addEventListener('click', closeAppealPopup, true);
+        modal.addEventListener('touchend', closeAppealPopup, { capture: true, passive: true });
+        modal.addEventListener('mousedown', closeAppealPopup, true);
+        modal.addEventListener('pointerup', closeAppealPopup, true);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeAppealPopup(e);
+        });
+      }
       if (btn) btn.focus();
     }
     function closeAppealPopup(ev) {
-      // लिङ्कहरू (website/email/phone) मा click गर्दा popup बन्द नगर्ने
-      if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
-      const modal = document.getElementById('appealModal');
-      if (modal) modal.classList.remove('open');
-      document.body.style.overflow = '';
-      appealShownThisLoad = true;
+      try {
+        // लिङ्कहरू (website/email/phone) मा click गर्दा popup बन्द नगर्ने
+        if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
+        const modal = document.getElementById('appealModal');
+        if (modal) modal.classList.remove('open');
+        document.body.style.overflow = '';
+        appealShownThisLoad = true;
+      } catch (e) {
+        const modal = document.getElementById('appealModal');
+        if (modal) modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
     }
 
     function appealWrap(tag) { richWrap('abAppeal', tag); }
