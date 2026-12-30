@@ -782,6 +782,20 @@
     .appeal-actions { padding: 14px 30px 8px; display: flex; justify-content: center; background: #fff; }
     .appeal-footer { margin: 10px 28px 0; padding: 12px 0 16px; border-top: 2px solid #7A1F1A; box-shadow: 0 -4px 0 -2px #C9A227; text-align: center; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; color: #6B4A2E; line-height: 1.6; }
     .appeal-footer a { color: #6B4A2E; text-decoration: none; font-weight: 700; }
+    .appeal-meta { display: flex; justify-content: space-between; gap: 16px; padding: 14px 30px 0; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600; color: #4A2410; line-height: 1.7; }
+    .appeal-meta .right { text-align: right; }
+    .appeal-signoff { display: flex; justify-content: flex-end; align-items: flex-end; gap: 28px; padding: 18px 30px 4px; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
+    .appeal-stamp { width: 92px; height: 92px; border-radius: 50%; border: 2px solid rgba(122,31,26,.75); color: rgba(122,31,26,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-9deg); font-size: 9.5px; font-weight: 800; line-height: 1.35; padding: 10px; box-shadow: inset 0 0 0 1px rgba(122,31,26,.35); background: radial-gradient(circle, transparent 58%, rgba(122,31,26,.06) 100%); flex: none; }
+    .appeal-signature { text-align: center; min-width: 210px; }
+    .appeal-signature svg { display: block; margin: 0 auto 2px; }
+    .appeal-signature .sig-text { font-size: 14px; font-weight: 700; color: #2B211A; line-height: 1.5; }
+    .appeal-signature .sig-sub { font-size: 12.5px; font-weight: 600; color: #6B4A2E; }
+    @media (max-width: 560px) {
+      .appeal-meta { padding: 12px 18px 0; font-size: 12.5px; }
+      .appeal-signoff { padding: 14px 18px 2px; gap: 16px; }
+      .appeal-stamp { width: 76px; height: 76px; font-size: 8.5px; }
+      .appeal-signature { min-width: 160px; }
+    }
     @media (max-width: 560px) {
       .appeal-letterhead { padding: 22px 18px 16px; }
       .appeal-letterhead img { width: 76px; height: 76px; }
@@ -1429,18 +1443,42 @@
           <img src="assets/logo.png" alt="विश्व पौडेल वंशावली प्रतिष्ठान">
           <div class="appeal-org">आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियान</div>
           <div class="appeal-org-sub">केन्द्रीय कार्यसमिति / संकलन मूल समिति</div>
-          <div class="appeal-contact">वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a></div>
+          <div class="appeal-contact">वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a> | फोन: <a href="tel:+9779860004461">+977 9860004461</a></div>
         </div>
         <div class="appeal-rule" aria-hidden="true"><div class="appeal-rule-line"></div></div>
+        <div class="appeal-meta">
+          <div>चलानी नं.: ...</div>
+          <div class="right">मिति: <span id="appealDate">२०८२/०९/१५</span><br>पत्र संख्या: २०८२/०८४</div>
+        </div>
         <div class="appeal-body-wrap">
           <h2 id="appealTitle" class="appeal-heading">आत्मीय अपिल</h2>
           <div id="appealBody" class="appeal-content">लोड हुँदैछ…</div>
+        </div>
+        <div class="appeal-signoff">
+          <div class="appeal-stamp" aria-hidden="true">
+            <div>आत्रेय गोत्र</div>
+            <div>पौडेल/पौड्याल</div>
+            <div>वंशावली</div>
+            <div>संकलन अभियान</div>
+          </div>
+          <div class="appeal-signature">
+            <svg width="168" height="46" viewBox="0 0 168 46" fill="none" aria-hidden="true">
+              <path d="M6 34 C28 8, 44 6, 52 20 C60 34, 44 40, 34 30 C48 14, 78 12, 96 26 C112 38, 124 18, 142 22 C154 25, 158 30, 164 26" stroke="#2B211A" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M18 40 C58 34, 116 36, 158 30" stroke="#2B211A" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+            </svg>
+            <div class="sig-text">हार्दिक सद्भाव सहित,</div>
+            <div class="sig-text">मूल संकलन तथा अभियान समिति</div>
+            <div class="sig-sub">आत्रेय गोत्र पौडेल/पौड्याल वंशावली महाअभियान</div>
+          </div>
         </div>
         <div class="appeal-actions">
           <button type="button" class="btn btn-primary" id="appealCloseBtn" onclick="closeAppealPopup()">ठीक छ, अगाडि बढ्नुहोस्</button>
         </div>
         <div class="appeal-footer">
-          वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | ‘हाम्रो जरा, हाम्रो गौरव - पुर्खाको विरासत, सन्ततिको नासो’
+          वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> |
+          ‘हाम्रो जरा, हाम्रो गौरव - पुर्खाको विरासत, सन्ततिको नासो’ |
+          सम्पर्क: <a href="tel:+9779860004461">+977 9860004461</a> |
+          इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a>
         </div>
       </div>
     </div>
@@ -4412,6 +4450,13 @@
       document.body.style.overflow = 'hidden';
       const sheet = modal.querySelector('.appeal-sheet');
       if (sheet) sheet.scrollTop = 0;
+      const dateEl = document.getElementById('appealDate');
+      if (dateEl) {
+        try {
+          const fmt = new Intl.DateTimeFormat('ne-NP-u-nu-deva', { year: 'numeric', month: '2-digit', day: '2-digit' });
+          dateEl.textContent = fmt.format(new Date());
+        } catch (e) { /* default मिति नै रहन्छ */ }
+      }
       const btn = document.getElementById('appealCloseBtn');
       if (btn) btn.focus();
     }
