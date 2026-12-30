@@ -247,6 +247,26 @@
       color: var(--text-muted);
       line-height: 1.4;
     }
+    .home-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .home-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .home-news-item { padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .home-news-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .home-news-title { font-weight: 700; font-size: 15px; line-height: 1.45; margin: 2px 0 4px; }
+    .home-news-meta { font-size: 12px; color: var(--text-muted); }
+    .home-news-excerpt { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .committee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
+    .committee-card { background: #fff; border: 1px solid #DCE6F1; border-radius: 14px; padding: 18px 14px 16px; text-align: center; box-shadow: 0 4px 14px rgba(31,58,95,.07); }
+    .committee-photo { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 12px; background: #263B8F; }
+    .committee-fallback { width: 92px; height: 92px; border-radius: 50%; background: #263B8F; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; margin: 0 auto 12px; }
+    .committee-post { display: inline-block; background: #EEF3F8; color: #33506F; border: 1px solid #D7E1EC; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+    .committee-name { font-size: 16.5px; font-weight: 800; color: #1F3A5F; line-height: 1.45; margin: 0; }
+    .committee-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+    @media (max-width: 480px) {
+      .committee-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+      .committee-photo, .committee-fallback { width: 78px; height: 78px; }
+      .committee-fallback { font-size: 29px; }
+      .committee-name { font-size: 15px; }
+    }
 
     .kpi-grid {
       display: grid;
@@ -1059,7 +1079,8 @@
         </div>
       </div>
       <nav class="side-nav">
-        <button class="side-item nav-item-side" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="nav-icon">🏠</span><span class="js-nav-dash">ड्यासबोर्ड</span></button>
+        <button class="side-item nav-item-side" data-tab="home" onclick="goHome()"><span class="nav-icon">🏠</span><span class="js-nav-home">गृहपृष्ठ</span></button>
+        <button class="side-item nav-item-side" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="nav-icon">📊</span><span class="js-nav-dash">ड्यासबोर्ड</span></button>
         <button class="side-item nav-item-side" data-tab="tree" onclick="switchTab('tree')"><span class="nav-icon">🌳</span><span class="js-nav-tree">वंशावली ट्री</span></button>
         <button class="side-item nav-item-side" data-tab="members" onclick="switchTab('members')"><span class="nav-icon">👥</span><span class="js-nav-members">सदस्यहरू</span></button>
         <button class="side-item nav-item-side" data-tab="backup" onclick="switchTab('backup')"><span class="nav-icon">💾</span><span class="js-nav-backup">ब्याकअप</span></button>
@@ -1098,8 +1119,53 @@
 
     <!-- Main Content -->
     <main class="screen-container">
+      <!-- Screen 0: Home (root /) -->
+      <section id="screen-home" class="screen active">
+        <div class="hero-card">
+          <div class="hero-text">
+            <h2 id="uiHomeTitle">विश्व पौडेल वंशावली प्रतिष्ठान</h2>
+            <p id="uiHomeDesc">आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियानमा स्वागत छ। यहाँ सोम्नाथ आत्रेयदेखि आधुनिक पुस्तासम्मको डिजिटल वंशावली, सूचना तथा समाचार र हाम्रो बारेमा हेर्न सकिन्छ।</p>
+            <div class="home-actions">
+              <button type="button" class="btn btn-primary" onclick="switchTab('dashboard')" id="uiHomeBtnTree">🌳 वंशावली हेर्नुहोस्</button>
+              <button type="button" class="btn btn-secondary" onclick="switchTab('news')" id="uiHomeBtnNews">📰 सूचना तथा समाचार</button>
+              <button type="button" class="btn btn-secondary" onclick="switchTab('about')" id="uiHomeBtnAbout">ℹ️ हाम्रो बारेमा</button>
+            </div>
+          </div>
+          <img class="hero-logo" src="assets/logo.png" alt="विश्व पौडेल वंशावली प्रतिष्ठान">
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" id="homeKpiTotal">…</div>
+            <div class="kpi-label" id="uiHomeLblTotal">कुल सदस्य</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="homeKpiGen">…</div>
+            <div class="kpi-label" id="uiHomeLblGen">कुल पुस्ता</div>
+          </div>
+          <div class="kpi-card living">
+            <div class="kpi-val" id="homeKpiLiving">…</div>
+            <div class="kpi-label" id="uiHomeLblLiving">जीवित सदस्य</div>
+          </div>
+        </div>
+
+        <div class="home-card">
+          <div class="section-header" style="margin-top:0;">
+            <span class="section-title" id="uiHomeNewsTitle">📰 पछिल्ला सूचना तथा समाचार</span>
+            <button type="button" class="section-link" onclick="switchTab('news')" id="uiHomeNewsAll">सबै हेर्नुहोस् →</button>
+          </div>
+          <div id="homeNewsList"><p style="color:var(--text-muted);margin:0;">लोड हुँदैछ…</p></div>
+        </div>
+
+        <div class="home-card">
+          <h3 style="margin-top:0;" id="uiHomeAboutTitle">ℹ️ हाम्रो बारेमा</h3>
+          <p style="margin:0;font-size:14px;line-height:1.7;color:#2B211A;" id="uiHomeAboutText">पौडेल वंशावलीको छोटो इतिहास र समितिका पदाधिकारीहरू हाम्रो बारेमा पृष्ठमा हेर्न सकिन्छ।</p>
+          <button type="button" class="btn btn-secondary" style="margin-top:12px;" onclick="switchTab('about')" id="uiHomeAboutBtn">हाम्रो बारेमा पढ्नुहोस् →</button>
+        </div>
+      </section>
+
       <!-- Screen 1: Dashboard -->
-      <section id="screen-dashboard" class="screen active">
+      <section id="screen-dashboard" class="screen">
         <div class="hero-card">
           <div class="hero-text">
             <h2 id="uiHeroTitle">सोमनाभ आत्रेय देखि आधुनिक पुस्तासम्म</h2>
@@ -1349,8 +1415,12 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
-      <button class="nav-item active" onclick="switchTab('dashboard')" id="nav-dashboard" data-tab="dashboard">
+      <button class="nav-item active" onclick="goHome()" id="nav-home" data-tab="home">
         <span class="nav-icon">🏠</span>
+        <span id="uiNavHome">गृहपृष्ठ</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('dashboard')" id="nav-dashboard" data-tab="dashboard">
+        <span class="nav-icon">📊</span>
         <span id="uiNavDash">ड्यासबोर्ड</span>
       </button>
       <button class="nav-item" onclick="switchTab('tree')" id="nav-tree" data-tab="tree">
@@ -2225,7 +2295,17 @@
         lblTotal: 'कुल सदस्य', lblGen: 'कुल पुस्ता', lblLiving: 'जीवित सदस्य',
         genBreakdownTitle: 'पुस्ता अनुसार विवरण',
         viewTreeLink: 'चार्ट हेर्नुहोस् →',
-        navDash: 'ड्यासबोर्ड', navTree: 'वंशावली ट्री', navMembers: 'सदस्यहरू', navBackup: 'ब्याकअप', navNews: 'सूचना', navAbout: 'बारेमा',
+        navHome: 'गृहपृष्ठ', navDash: 'ड्यासबोर्ड', navTree: 'वंशावली ट्री', navMembers: 'सदस्यहरू', navBackup: 'ब्याकअप', navNews: 'सूचना', navAbout: 'बारेमा',
+        homeTitle: 'विश्व पौडेल वंशावली प्रतिष्ठान',
+        homeDesc: 'आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियानमा स्वागत छ। यहाँ सोम्नाथ आत्रेयदेखि आधुनिक पुस्तासम्मको डिजिटल वंशावली, सूचना तथा समाचार र हाम्रो बारेमा हेर्न सकिन्छ।',
+        homeBtnTree: '🌳 वंशावली हेर्नुहोस्',
+        homeBtnNews: '📰 सूचना तथा समाचार',
+        homeBtnAbout: 'ℹ️ हाम्रो बारेमा',
+        homeNewsTitle: '📰 पछिल्ला सूचना तथा समाचार',
+        homeNewsAll: 'सबै हेर्नुहोस् →',
+        homeAboutTitle: 'ℹ️ हाम्रो बारेमा',
+        homeAboutText: 'पौडेल वंशावलीको छोटो इतिहास र समितिका पदाधिकारीहरू हाम्रो बारेमा पृष्ठमा हेर्न सकिन्छ।',
+        homeAboutBtn: 'हाम्रो बारेमा पढ्नुहोस् →',
         fAll: 'सबै', fLiving: 'जीवित', fDeceased: 'स्वर्गीय', fFemale: 'महिला',
         backupTitle: '📥 Google Sheets CSV ब्याकअप',
         backupDesc: 'यो बटन थिच्दा तपाईंको सम्पूर्ण वंशावली UTF-8 CSV फाइलको रूपमा डाउनलोड हुन्छ, जसलाई तपाईं सिधै Google Sheets मा खोल्न सक्नुहुन्छ।',
@@ -2322,7 +2402,17 @@
         lblTotal: 'Total Members', lblGen: 'Generations', lblLiving: 'Living',
         genBreakdownTitle: 'Generation Breakdown',
         viewTreeLink: 'View Tree →',
-        navDash: 'Dashboard', navTree: 'Family Tree', navMembers: 'Members', navBackup: 'Backup', navNews: 'News', navAbout: 'About',
+        navHome: 'Home', navDash: 'Dashboard', navTree: 'Family Tree', navMembers: 'Members', navBackup: 'Backup', navNews: 'News', navAbout: 'About',
+        homeTitle: 'World Poudel Genealogy Foundation',
+        homeDesc: 'Welcome to the Atreya Gotra Paudel/Paudyal genealogy and history compilation campaign. View the digital family tree from Somnath Atreya to modern generations, news and notices, and About Us here.',
+        homeBtnTree: '🌳 View Family Tree',
+        homeBtnNews: '📰 News & Notices',
+        homeBtnAbout: 'ℹ️ About Us',
+        homeNewsTitle: '📰 Latest News & Notices',
+        homeNewsAll: 'View all →',
+        homeAboutTitle: 'ℹ️ About Us',
+        homeAboutText: 'Read the brief history of the Paudel genealogy and committee officers on the About page.',
+        homeAboutBtn: 'Read About Us →',
         fAll: 'All', fLiving: 'Living', fDeceased: 'Deceased', fFemale: 'Female',
         backupTitle: '📥 Google Sheets CSV Backup',
         backupDesc: 'Download your entire family tree (including newly added members) as a UTF-8 CSV file ready for Google Sheets & Excel.',
@@ -2445,6 +2535,7 @@
       document.getElementById('uiLblLiving').textContent = t.lblLiving;
       document.getElementById('uiGenBreakdownTitle').textContent = t.genBreakdownTitle;
       document.getElementById('uiViewTreeLink').textContent = t.viewTreeLink;
+      document.getElementById('uiNavHome').textContent = t.navHome;
       document.getElementById('uiNavDash').textContent = t.navDash;
       document.getElementById('uiNavTree').textContent = t.navTree;
       document.getElementById('uiNavMembers').textContent = t.navMembers;
@@ -2466,7 +2557,9 @@
       document.getElementById('uiBtnReset').textContent = t.btnReset;
       document.querySelectorAll('.js-app-title').forEach(el => el.textContent = t.appTitle);
       document.querySelectorAll('.js-app-sub').forEach(el => el.textContent = t.appSub);
+      document.querySelectorAll('.js-nav-home').forEach(el => el.textContent = t.navHome);
       document.querySelectorAll('.js-nav-dash').forEach(el => el.textContent = t.navDash);
+      document.querySelectorAll('.js-nav-home').forEach(el => el.textContent = t.navHome);
       document.querySelectorAll('.js-nav-tree').forEach(el => el.textContent = t.navTree);
       document.querySelectorAll('.js-nav-members').forEach(el => el.textContent = t.navMembers);
       document.querySelectorAll('.js-nav-backup').forEach(el => el.textContent = t.navBackup);
@@ -2548,18 +2641,83 @@
       byIdPh('fNote', t.phNote);
       renderDashboard();
       renderMembers();
+      if (typeof renderHome === 'function') renderHome();
       if (typeof renderNewsList === 'function') renderNewsList();
       if (typeof renderAbout === 'function') renderAbout();
     }
 
-    function switchTab(tab) {
+    const VANSWALI_TABS = ['dashboard', 'tree', 'members', 'backup'];
+    function hashForTab(tab) {
+      if (tab === 'home') return '';
+      if (VANSWALI_TABS.includes(tab)) return 'vansawali';
+      return tab;
+    }
+    function setLocationHash(tab) {
+      const h = hashForTab(tab);
+      const target = h ? '#' + h : (location.pathname + location.search);
+      if (h) {
+        if (location.hash !== '#' + h) history.pushState(null, '', '#' + h);
+      } else {
+        history.pushState(null, '', location.pathname + location.search);
+      }
+    }
+    function goHome() { switchTab('home', true); }
+    function applyRoute() {
+      const h = (location.hash || '').replace(/^#\/?/, '').split('?')[0].split('/')[0].toLowerCase();
+      if (!h) return 'home';
+      if (h === 'vansawali') return 'dashboard';
+      if (['home', 'dashboard', 'tree', 'members', 'backup', 'news', 'about'].includes(h)) return h;
+      if (h === 'committee') return 'about';
+      return 'home';
+    }
+    function switchTab(tab, skipHash) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('[data-tab]').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
-      document.getElementById(`screen-${tab}`).classList.add('active');
+      const el = document.getElementById(`screen-${tab}`);
+      if (el) el.classList.add('active');
+      if (!skipHash) setLocationHash(tab);
+      if (tab === 'home') renderHome();
       if (tab === 'tree') renderTree();
       if (tab === 'members') renderMembers();
       if (tab === 'news') loadNotices();
       if (tab === 'about') loadAbout(false);
+      if (tab === 'dashboard') renderDashboard();
+    }
+
+    function renderHome() {
+      const total = members.length;
+      const living = members.filter(m => m['अवस्था'] === 'जीवित').length;
+      const gens = new Set();
+      members.forEach(m => { const g = nepaliToNum(m['पुस्ता नं']); if (g > 0) gens.add(g); });
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('homeKpiTotal', total);
+      set('homeKpiGen', gens.size);
+      set('homeKpiLiving', living);
+      renderHomeNews();
+    }
+
+    function renderHomeNews() {
+      const box = document.getElementById('homeNewsList');
+      if (!box) return;
+      const admin = isAdmin();
+      const list = (noticesCache.notices || [])
+        .filter(n => admin || n.status !== 'draft')
+        .slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id).localeCompare(String(a.id)))
+        .slice(0, 3);
+      if (!list.length) { box.innerHTML = '<p style="color:var(--text-muted);margin:0;">' + (TEXT[lang].newsEmpty || 'अहिले कुनै सूचना छैन।') + '</p>'; return; }
+      box.innerHTML = list.map(n => {
+        const excerpt = String(n.body || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+        return `<div class="home-news-item" onclick="openHomeNews('${escHtml(n.id)}')">
+          <div class="home-news-meta">📰 ${escHtml(n.category || 'सूचना')} • ${escHtml(n.date || '')}</div>
+          <div class="home-news-title">${escHtml(n.title || '')}</div>
+          <div class="home-news-excerpt">${escHtml(excerpt)}…</div>
+        </div>`;
+      }).join('');
+    }
+    function openHomeNews(id) {
+      switchTab('news');
+      // loadNotices async छ — cache आएपछि खोल्ने
+      setTimeout(() => openNews(id), 250);
     }
 
     function jumpToSearch(q) {
@@ -3999,6 +4157,7 @@
         if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.notices)) noticesCache = j; }
       } catch (e) { /* offline — खाली list */ }
       renderNewsList();
+      if (typeof renderHomeNews === 'function') renderHomeNews();
     }
 
     function renderNewsList() {
@@ -4218,15 +4377,14 @@
       const ob = document.getElementById('aboutOfficersList');
       if (!ob) return;
       const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers.filter(o => o && String(o.name || '').trim()) : [];
-      if (!officers.length) { ob.innerHTML = '<p style="color:var(--text-muted);">पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।</p>'; return; }
-      ob.innerHTML = officers.map(o => `
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
-          ${o.photoUrl ? `<img src="${escHtml(o.photoUrl)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;" />` : `<div style="width:40px;height:40px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none;">${escHtml(String(o.name || '?').charAt(0))}</div>`}
-          <div style="min-width:0;">
-            <div style="font-weight:700;font-size:17.5px;color:#1F1A17;line-height:1.4;">${escHtml(o.name)}${o.post ? ` <span style="font-size:12px;background:var(--primary-light);color:var(--primary);padding:3px 9px;border-radius:999px;font-weight:600;">${escHtml(o.post)}</span>` : ''}</div>
-            ${o.note ? `<div style="font-size:12px;color:var(--text-muted);">${escHtml(o.note)}</div>` : ''}
-          </div>
-        </div>`).join('');
+      if (!officers.length) { ob.innerHTML = '<p style="color:var(--text-muted);">' + (TEXT[lang].abOffEmpty || 'पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।') + '</p>'; return; }
+      ob.innerHTML = '<div class="committee-grid">' + officers.map(o => `
+        <div class="committee-card">
+          ${o.photoUrl ? `<img class="committee-photo" src="${escHtml(o.photoUrl)}" alt="${escHtml(o.name)}" />` : `<div class="committee-fallback">${escHtml(String(o.name || '?').charAt(0))}</div>`}
+          ${o.post ? `<div><span class="committee-post">${escHtml(o.post)}</span></div>` : ''}
+          <div class="committee-name">${escHtml(o.name)}</div>
+          ${o.note ? `<div class="committee-note">${escHtml(o.note)}</div>` : ''}
+        </div>`).join('') + '</div>';
     }
 
     function updateOfficerPreview(row) {
@@ -4412,11 +4570,14 @@
 
     // Init
     maybeShowIosHint();
+    window.addEventListener('hashchange', () => switchTab(applyRoute(), true));
     initCloudData().then(async () => {
       if (lang === 'en') applyLangUI();
       else { renderDashboard(); renderMembers(); }
+      renderHome();
       loadNotices();
       await loadAbout(true);
+      switchTab(applyRoute(), true);
       await validateAdminSession();
     });
   </script>
