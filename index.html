@@ -759,6 +759,15 @@
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
+    .appeal-backdrop { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 18px; background: rgba(20,15,12,.62); }
+    .appeal-backdrop.open { display: flex; }
+    .appeal-sheet { background: var(--surface); width: min(680px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+    .appeal-content { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 17px; line-height: 1.85; color: #1F1A17; font-weight: 500; text-align: justify; }
+    .appeal-content h3 { color: var(--primary); font-size: 21px; line-height: 1.45; margin: 0 0 14px; text-align: left; }
+    .appeal-content p { margin: 0 0 12px; }
+    .appeal-content ul, .appeal-content ol { margin: 0 0 12px; padding-left: 30px; }
+    .appeal-content li { margin-bottom: 8px; padding-left: 4px; }
+    .appeal-content li::marker { color: var(--primary); font-weight: 700; }
     .modal-sheet {
       background: var(--surface);
       width: 100%;
@@ -1330,6 +1339,16 @@
               <button type="button" class="tb-btn" onclick="aboutClearFormat()">Format हटाउने</button>
             </div>
             <div id="abHistory" class="rich-editor" contenteditable="true" data-placeholder="पौडेल वंशावलीको इतिहास लेख्नुहोस्…" style="width:100%;min-height:180px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
+            <label style="font-size:13px;font-weight:600;" id="uiAbAppealLabel">आत्मीय अपिल (website खोल्दा popup)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="tb-btn" onclick="appealWrap('strong')"><b>B</b></button>
+              <button type="button" class="tb-btn" onclick="appealWrap('em')"><i>I</i></button>
+              <button type="button" class="tb-btn" onclick="appealWrap('h3')">शीर्षक</button>
+              <button type="button" class="tb-btn" onclick="appealWrap('p')">अनुच्छेद</button>
+              <button type="button" class="tb-btn" onclick="appealWrap('ul')">सूची</button>
+              <button type="button" class="tb-btn" onclick="appealClearFormat()">Format हटाउने</button>
+            </div>
+            <div id="abAppeal" class="rich-editor" contenteditable="true" data-placeholder="website खोल्दा देखिने आत्मीय अपिल लेख्नुहोस्…" style="width:100%;min-height:170px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
             <label style="font-size:13px;font-weight:600;" id="uiAbOffLabel">समितिका पदाधिकारीहरू (नाम + पद)</label>
             <div id="abOfficersRows" style="display:grid;gap:8px;"></div>
             <div>
@@ -1375,6 +1394,17 @@
       </button>
     </nav>
     </div><!-- /.main-col -->
+
+    <!-- आत्मीय अपिल — website खोल्दा पहिले देखिने popup -->
+    <div class="appeal-backdrop" id="appealModal" role="dialog" aria-modal="true" aria-labelledby="appealTitle">
+      <div class="appeal-sheet">
+        <h2 id="appealTitle" style="margin:0 0 14px;color:var(--primary);font-size:22px;line-height:1.4;">आत्मीय अपिल</h2>
+        <div id="appealBody" class="appeal-content">लोड हुँदैछ…</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+          <button type="button" class="btn btn-primary" id="appealCloseBtn" onclick="closeAppealPopup()">ठीक छ, अगाडि बढ्नुहोस्</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Admin Login Modal -->
     <div class="modal-backdrop" id="adminModal" onclick="if(event.target===this) closeModal('adminModal')">
@@ -2270,6 +2300,8 @@
         abSaveBtn: 'Save गर्नुहोस्',
         abHistEmpty: 'इतिहास विवरण छिट्टै यहाँ देखिनेछ।',
         abOffEmpty: 'पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।',
+        abAppealLabel: 'आत्मीय अपिल (website खोल्दा popup)',
+        appealCloseBtn: 'ठीक छ, अगाडि बढ्नुहोस्',
         adminTitle: '🔒 Admin Login (Super Admin)',
         adminDesc: 'यो token GitHub बाट बनाएको Fine-grained Personal Access Token हो — जसमा यो repo (<strong>paudyal-mohan/vansawali</strong>) को <strong>Contents: Read/Write</strong> मात्र permission हुन्छ। Token तपाइँको browser session मा मात्र रहन्छ; यो कसैसँग share नगर्नुहोस्।',
         adminCancel: 'रद्द गर्नुहोस्',
@@ -2367,6 +2399,8 @@
         abSaveBtn: 'Save',
         abHistEmpty: 'History will appear here soon.',
         abOffEmpty: 'Officer details will appear here soon.',
+        abAppealLabel: 'Heartfelt Appeal (popup when website opens)',
+        appealCloseBtn: 'OK, Continue',
         adminTitle: '🔒 Admin Login (Super Admin)',
         adminDesc: 'This is a Fine-grained Personal Access Token created on GitHub — with <strong>Contents: Read/Write</strong> permission for this repo (<strong>paudyal-mohan/vansawali</strong>) only. The token stays in your browser session; never share it with anyone.',
         adminCancel: 'Cancel',
@@ -2502,6 +2536,8 @@
       byIdText('uiAbOffLabel', t.abOffLabel);
       byIdText('uiAbAddBtn', t.abAddBtn);
       byIdText('uiAbSaveBtn', t.abSaveBtn);
+      byIdText('uiAbAppealLabel', t.abAppealLabel);
+      byIdText('appealCloseBtn', t.appealCloseBtn);
       byIdText('uiAdminTitle', t.adminTitle);
       byIdText('uiAdminDesc', t.adminDesc);
       byIdText('uiAdminCancel', t.adminCancel);
@@ -4199,6 +4235,7 @@
     let aboutSaving = false;
     let aboutFormBaseVersion = -1;
     let aboutFormBaseHistory = '';
+    let aboutFormBaseAppeal = '';
 
     async function loadAbout(fillForm) {
       try {
@@ -4294,9 +4331,42 @@
       return out;
     }
 
+    let appealShownThisLoad = false;
+    function showAppealPopupOnce() {
+      if (appealShownThisLoad) return;
+      appealShownThisLoad = true;
+      const html = String(aboutCache.appealHtml || '').trim();
+      if (!html) return;
+      const body = document.getElementById('appealBody');
+      const modal = document.getElementById('appealModal');
+      if (!body || !modal) return;
+      body.innerHTML = html;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const titleMatch = html.match(/<h3[^>]*>(.*?)<\/h3>/i);
+      if (titleMatch) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = titleMatch[1];
+        const txt = tmp.textContent.trim();
+        if (txt) document.getElementById('appealTitle').textContent = txt;
+      }
+      const btn = document.getElementById('appealCloseBtn');
+      if (btn) btn.focus();
+    }
+    function closeAppealPopup() {
+      const modal = document.getElementById('appealModal');
+      if (modal) modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function appealWrap(tag) { richWrap('abAppeal', tag); }
+    function appealClearFormat() { richExec('abAppeal', 'removeFormat'); }
+
     function fillAboutForm() {
       const ta = document.getElementById('abHistory');
       if (ta) ta.innerHTML = aboutCache.historyHtml || '';
+      const ape = document.getElementById('abAppeal');
+      if (ape) ape.innerHTML = aboutCache.appealHtml || '';
       const box = document.getElementById('abOfficersRows');
       if (box) box.innerHTML = '';
       const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers : [];
@@ -4304,6 +4374,7 @@
       else addOfficerRow();
       aboutFormBaseVersion = aboutCache.version || 0;
       aboutFormBaseHistory = aboutCache.historyHtml || '';
+      aboutFormBaseAppeal = aboutCache.appealHtml || '';
     }
 
     function aboutWrap(tag) { richWrap('abHistory', tag); }
@@ -4346,6 +4417,7 @@
           return { id: o.id, name: o.name, post: o.post, note: o.note, photoUrl };
         });
         let finalHistory = sanitizeNewsHtml(document.getElementById('abHistory').innerHTML);
+        let finalAppeal = sanitizeNewsHtml(document.getElementById('abAppeal')?.innerHTML || '');
         // Stale-form merge: form भरिएपछि remote बदलिएको छ भने officers name अनुसार merge
         // (blank/stale form ले remote officers कहिल्यै erase गर्दैन)
         if ((remote.version || 0) !== aboutFormBaseVersion) {
@@ -4358,17 +4430,21 @@
           });
           const userEditedHistory = finalHistory !== sanitizeNewsHtml(aboutFormBaseHistory || '');
           if (!userEditedHistory && remote.historyHtml) finalHistory = remote.historyHtml;
+          const userEditedAppeal = finalAppeal !== sanitizeNewsHtml(aboutFormBaseAppeal || '');
+          if (!userEditedAppeal && remote.appealHtml) finalAppeal = remote.appealHtml;
         }
         const outObj = {
           version: (remote.version || 0) + 1,
           updatedAt: new Date().toISOString(),
           historyHtml: finalHistory,
+          appealHtml: finalAppeal,
           officers: finalOfficers
         };
         await putFilesAtomicStandalone([...photoFiles, { path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
         aboutCache = outObj;
         aboutFormBaseVersion = outObj.version || 0;
         aboutFormBaseHistory = outObj.historyHtml || '';
+        aboutFormBaseAppeal = outObj.appealHtml || '';
         renderAbout();
         showToast(lang === 'ne' ? 'हाम्रो बारेमा अपडेट भयो!' : 'About updated!');
       } catch (e) {
@@ -4414,7 +4490,8 @@
       if (lang === 'en') applyLangUI();
       else { renderDashboard(); renderMembers(); }
       loadNotices();
-      loadAbout(true);
+      await loadAbout(true);
+      showAppealPopupOnce();
       await validateAdminSession();
     });
   </script>
