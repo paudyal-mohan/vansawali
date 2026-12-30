@@ -762,10 +762,14 @@
     .appeal-backdrop { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 18px; background: rgba(20,15,12,.62); }
     .appeal-backdrop.open { display: flex; }
     .appeal-sheet { background: #fff; width: min(700px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 0; box-shadow: 0 24px 70px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; border: 1px solid #E8DDD3; }
-    .appeal-letterhead { padding: 26px 28px 20px; text-align: center; border-bottom: 3px double var(--primary); background: linear-gradient(180deg, #FFF9F2, #FFFFFF); }
-    .appeal-letterhead img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 10px; }
-    .appeal-org { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 21px; font-weight: 800; color: #4A2410; line-height: 1.35; margin: 0; }
-    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600; color: #8B5A34; letter-spacing: .02em; margin-top: 4px; }
+    .appeal-letterhead { padding: 30px 28px 22px; text-align: center; background: linear-gradient(180deg, #FFF7EC 0%, #FFFFFF 78%); border-bottom: none; position: relative; }
+    .appeal-letterhead img { width: 76px; height: 76px; object-fit: contain; display: block; margin: 0 auto 10px; filter: drop-shadow(0 3px 8px rgba(74,36,16,.18)); }
+    .appeal-org { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 25px; font-weight: 800; color: #4A2410; line-height: 1.32; margin: 0; letter-spacing: .01em; }
+    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #8B5A34; letter-spacing: .06em; margin-top: 6px; text-transform: uppercase; }
+    .appeal-rule { height: 0; border-top: 3px solid var(--primary); position: relative; margin: 0 28px; }
+    .appeal-rule:after { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid #C9A227; }
+    .appeal-rule-diamond { text-align: center; color: var(--primary); font-size: 12px; line-height: 1; margin: -8px 0 0; position: relative; z-index: 1; }
+    .appeal-rule-diamond span { background: #fff; padding: 0 10px; }
     .appeal-body-wrap { padding: 24px 30px 8px; }
     .appeal-heading { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: var(--primary); line-height: 1.45; margin: 0 0 16px; text-align: center; }
     .appeal-content { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 15px; line-height: 1.78; color: #2B211A; font-weight: 400; text-align: justify; }
@@ -776,8 +780,10 @@
     .appeal-content li::marker { color: var(--primary); font-weight: 700; }
     .appeal-actions { padding: 14px 30px 22px; display: flex; justify-content: center; background: #fff; }
     @media (max-width: 560px) {
-      .appeal-letterhead { padding: 20px 18px 16px; }
-      .appeal-org { font-size: 18px; }
+      .appeal-letterhead { padding: 22px 18px 18px; }
+      .appeal-org { font-size: 20px; }
+      .appeal-org-sub { font-size: 12px; }
+      .appeal-rule { margin: 0 18px; }
       .appeal-body-wrap { padding: 18px 18px 4px; }
       .appeal-actions { padding: 12px 18px 18px; }
       .appeal-heading { font-size: 18px; }
@@ -1415,7 +1421,11 @@
       <div class="appeal-sheet">
         <div class="appeal-letterhead">
           <img src="assets/logo.png" alt="विश्व पौडेल वंशावली प्रतिष्ठान">
+          <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
+          <div class="appeal-org-sub">आत्रेय गोत्र &bull; पौडेल वंशावली</div>
         </div>
+        <div class="appeal-rule"></div>
+        <div class="appeal-rule-diamond" aria-hidden="true"><span>◆</span></div>
         <div class="appeal-body-wrap">
           <h2 id="appealTitle" class="appeal-heading">आत्मीय अपिल</h2>
           <div id="appealBody" class="appeal-content">लोड हुँदैछ…</div>
