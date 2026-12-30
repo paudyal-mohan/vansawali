@@ -25,7 +25,7 @@
   <title>Paudel Vansawali — पौडेल वंशावली | Family Tree</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #8B3A1A;
@@ -762,14 +762,15 @@
     .appeal-backdrop { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 18px; background: rgba(20,15,12,.62); }
     .appeal-backdrop.open { display: flex; }
     .appeal-sheet { background: #fff; width: min(700px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 0; box-shadow: 0 24px 70px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; border: 1px solid #E8DDD3; }
-    .appeal-letterhead { padding: 30px 28px 22px; text-align: center; background: linear-gradient(180deg, #FFF7EC 0%, #FFFFFF 78%); border-bottom: none; position: relative; }
-    .appeal-letterhead img { width: 76px; height: 76px; object-fit: contain; display: block; margin: 0 auto 10px; filter: drop-shadow(0 3px 8px rgba(74,36,16,.18)); }
-    .appeal-org { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 25px; font-weight: 800; color: #4A2410; line-height: 1.32; margin: 0; letter-spacing: .01em; }
-    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; color: #8B5A34; letter-spacing: .06em; margin-top: 6px; text-transform: uppercase; }
-    .appeal-rule { height: 0; border-top: 3px solid var(--primary); position: relative; margin: 0 28px; }
-    .appeal-rule:after { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid #C9A227; }
-    .appeal-rule-diamond { text-align: center; color: var(--primary); font-size: 12px; line-height: 1; margin: -8px 0 0; position: relative; z-index: 1; }
-    .appeal-rule-diamond span { background: #fff; padding: 0 10px; }
+    .appeal-letterhead { padding: 30px 28px 18px; text-align: center; background: linear-gradient(180deg, #FFF8EE 0%, #FFFDF8 70%, #FFFFFF 100%); border-bottom: none; position: relative; }
+    .appeal-letterhead img { width: 92px; height: 92px; object-fit: contain; display: block; margin: 0 auto 12px; filter: drop-shadow(0 4px 10px rgba(74,36,16,.20)); }
+    .appeal-org { font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 27px; font-weight: 800; color: #7A1F1A; line-height: 1.35; margin: 0; letter-spacing: .01em; }
+    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #4A2410; margin-top: 5px; }
+    .appeal-contact { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; color: #6B4A2E; margin-top: 3px; }
+    .appeal-contact a { color: #6B4A2E; text-decoration: none; font-weight: 700; }
+    .appeal-rule { padding: 10px 28px 0; }
+    .appeal-rule-line { height: 10px; border-top: 2px solid #7A1F1A; border-bottom: 1px solid #C9A227; position: relative; }
+    .appeal-rule-line:after { content: "✦  ✦  ✦"; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); background: #fff; padding: 0 12px; color: #7A1F1A; font-size: 11px; letter-spacing: 6px; }
     .appeal-body-wrap { padding: 24px 30px 8px; }
     .appeal-heading { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: var(--primary); line-height: 1.45; margin: 0 0 16px; text-align: center; }
     .appeal-content { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 15px; line-height: 1.78; color: #2B211A; font-weight: 400; text-align: justify; }
@@ -778,12 +779,17 @@
     .appeal-content ul, .appeal-content ol { margin: 0 0 12px; padding-left: 28px; }
     .appeal-content li { margin-bottom: 7px; padding-left: 4px; }
     .appeal-content li::marker { color: var(--primary); font-weight: 700; }
-    .appeal-actions { padding: 14px 30px 22px; display: flex; justify-content: center; background: #fff; }
+    .appeal-actions { padding: 14px 30px 8px; display: flex; justify-content: center; background: #fff; }
+    .appeal-footer { margin: 10px 28px 0; padding: 12px 0 16px; border-top: 2px solid #7A1F1A; box-shadow: 0 -4px 0 -2px #C9A227; text-align: center; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; color: #6B4A2E; line-height: 1.6; }
+    .appeal-footer a { color: #6B4A2E; text-decoration: none; font-weight: 700; }
     @media (max-width: 560px) {
-      .appeal-letterhead { padding: 22px 18px 18px; }
-      .appeal-org { font-size: 20px; }
-      .appeal-org-sub { font-size: 12px; }
-      .appeal-rule { margin: 0 18px; }
+      .appeal-letterhead { padding: 22px 18px 16px; }
+      .appeal-letterhead img { width: 76px; height: 76px; }
+      .appeal-org { font-size: 21px; }
+      .appeal-org-sub { font-size: 13px; }
+      .appeal-contact { font-size: 11.5px; }
+      .appeal-rule { padding: 8px 18px 0; }
+      .appeal-footer { margin: 10px 18px 0; font-size: 11.5px; }
       .appeal-body-wrap { padding: 18px 18px 4px; }
       .appeal-actions { padding: 12px 18px 18px; }
       .appeal-heading { font-size: 18px; }
@@ -1421,17 +1427,20 @@
       <div class="appeal-sheet">
         <div class="appeal-letterhead">
           <img src="assets/logo.png" alt="विश्व पौडेल वंशावली प्रतिष्ठान">
-          <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
-          <div class="appeal-org-sub">आत्रेय गोत्र &bull; पौडेल वंशावली</div>
+          <div class="appeal-org">आत्रेय गोत्र पौडेल/पौड्याल वंशावली तथा इतिहास संकलन अभियान</div>
+          <div class="appeal-org-sub">केन्द्रीय कार्यसमिति / संकलन मूल समिति</div>
+          <div class="appeal-contact">वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a></div>
         </div>
-        <div class="appeal-rule"></div>
-        <div class="appeal-rule-diamond" aria-hidden="true"><span>◆</span></div>
+        <div class="appeal-rule" aria-hidden="true"><div class="appeal-rule-line"></div></div>
         <div class="appeal-body-wrap">
           <h2 id="appealTitle" class="appeal-heading">आत्मीय अपिल</h2>
           <div id="appealBody" class="appeal-content">लोड हुँदैछ…</div>
         </div>
         <div class="appeal-actions">
           <button type="button" class="btn btn-primary" id="appealCloseBtn" onclick="closeAppealPopup()">ठीक छ, अगाडि बढ्नुहोस्</button>
+        </div>
+        <div class="appeal-footer">
+          वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | ‘हाम्रो जरा, हाम्रो गौरव - पुर्खाको विरासत, सन्ततिको नासो’
         </div>
       </div>
     </div>
