@@ -4453,8 +4453,11 @@
       const dateEl = document.getElementById('appealDate');
       if (dateEl) {
         try {
-          const fmt = new Intl.DateTimeFormat('ne-NP-u-nu-deva', { year: 'numeric', month: '2-digit', day: '2-digit' });
-          dateEl.textContent = fmt.format(new Date());
+          const parts = new Intl.DateTimeFormat('en-CA-u-ca-buddhist-nu-deva', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+          const y = parts.find(p => p.type === 'year')?.value || '';
+          const m = parts.find(p => p.type === 'month')?.value || '';
+          const d = parts.find(p => p.type === 'day')?.value || '';
+          if (y && m && d) dateEl.textContent = y + '/' + m + '/' + d;
         } catch (e) { /* default मिति नै रहन्छ */ }
       }
       const btn = document.getElementById('appealCloseBtn');
