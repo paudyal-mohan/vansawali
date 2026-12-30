@@ -64,7 +64,10 @@
     #aboutHistoryBody, #newsArticleBody { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 17px; line-height: 1.85; color: #1F1A17; font-weight: 500; }
     #aboutHistoryBody h3, #newsArticleBody h3 { color: #8B3A1A; font-size: 20px; line-height: 1.45; margin: 20px 0 8px; }
     #aboutHistoryBody h4, #newsArticleBody h4 { color: #8B3A1A; font-size: 18px; line-height: 1.5; margin: 16px 0 6px; }
-    #aboutHistoryBody p, #newsArticleBody p { margin: 0 0 12px; }
+    #aboutHistoryBody p, #newsArticleBody p { margin: 0 0 12px; text-align: justify; }
+    #aboutHistoryBody ul, #newsArticleBody ul, #aboutHistoryBody ol, #newsArticleBody ol { margin: 0 0 12px; padding-left: 30px; }
+    #aboutHistoryBody li, #newsArticleBody li { margin-bottom: 8px; padding-left: 4px; text-align: justify; }
+    #aboutHistoryBody li::marker, #newsArticleBody li::marker { color: var(--primary); font-weight: 700; }
     .rich-editor:focus { outline: 2px solid var(--primary-light); }
     .toolbar-actions {
       display: flex;
