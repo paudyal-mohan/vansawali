@@ -1437,8 +1437,8 @@
     </div><!-- /.main-col -->
 
     <!-- आत्मीय अपिल — website खोल्दा पहिले देखिने popup -->
-    <div class="appeal-backdrop" id="appealModal" role="dialog" aria-modal="true" aria-labelledby="appealTitle" onclick="if(event.target===this) closeAppealPopup()">
-      <div class="appeal-sheet" onclick="closeAppealPopup()" style="cursor:pointer;" title="बन्द गर्न छुनुहोस्">
+    <div class="appeal-backdrop" id="appealModal" role="dialog" aria-modal="true" aria-labelledby="appealTitle">
+      <div class="appeal-sheet" style="cursor:pointer;" title="बन्द गर्न छुनुहोस्">
         <div class="appeal-letterhead">
           <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
           <div class="appeal-org-en">World Poudel Genealogy Foundation</div>
@@ -4463,12 +4463,18 @@
         } catch (e) { /* default मिति नै रहन्छ */ }
       }
       const btn = document.getElementById('appealCloseBtn');
+      // जहाँ छोए पनि बन्द हुने (button, sheet, backdrop) — capture phase मा पनि काम गर्छ
+      modal.addEventListener('click', closeAppealPopup, true);
+      modal.addEventListener('touchend', closeAppealPopup, { capture: true, passive: true });
       if (btn) btn.focus();
     }
-    function closeAppealPopup() {
+    function closeAppealPopup(ev) {
+      // लिङ्कहरू (website/email/phone) मा click गर्दा popup बन्द नगर्ने
+      if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
       const modal = document.getElementById('appealModal');
       if (modal) modal.classList.remove('open');
       document.body.style.overflow = '';
+      appealShownThisLoad = true;
     }
 
     function appealWrap(tag) { richWrap('abAppeal', tag); }
