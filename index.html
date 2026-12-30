@@ -762,11 +762,12 @@
     .appeal-backdrop { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 18px; background: rgba(20,15,12,.62); }
     .appeal-backdrop.open { display: flex; }
     .appeal-sheet { background: #fff; width: min(700px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 0; box-shadow: 0 24px 70px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; border: 1px solid #E8DDD3; }
-    .appeal-letterhead { padding: 30px 28px 16px; text-align: center; background: linear-gradient(180deg, #FFF8EE 0%, #FFFDF8 70%, #FFFFFF 100%); border-bottom: none; position: relative; }
-    .appeal-letterhead img { width: 96px; height: 96px; object-fit: contain; display: block; margin: 0 auto 12px; filter: drop-shadow(0 4px 10px rgba(74,36,16,.20)); }
-    .appeal-org { font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 28px; font-weight: 800; color: #1A1A1A; line-height: 1.35; margin: 0; letter-spacing: .01em; }
-    .appeal-org-en { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; font-size: 20px; font-weight: 800; color: #1A1A1A; line-height: 1.3; margin-top: 2px; }
-    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #4A2410; margin-top: 7px; line-height: 1.5; }
+    .appeal-letterhead { padding: 26px 28px 16px; display: flex; align-items: center; gap: 20px; text-align: left; background: linear-gradient(180deg, #FFF8EE 0%, #FFFDF8 70%, #FFFFFF 100%); border-bottom: none; position: relative; }
+    .appeal-letterhead img { width: 104px; height: 104px; object-fit: contain; display: block; flex: none; filter: drop-shadow(0 4px 10px rgba(74,36,16,.20)); }
+    .appeal-head-text { min-width: 0; flex: 1; }
+    .appeal-org { font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 26px; font-weight: 800; color: #7A1F1A; line-height: 1.35; margin: 0; letter-spacing: .01em; }
+    .appeal-org-en { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; font-size: 18px; font-weight: 800; color: #1A1A1A; line-height: 1.3; margin-top: 2px; }
+    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 14.5px; font-weight: 700; color: #4A2410; margin-top: 6px; line-height: 1.5; }
     .appeal-contact { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; color: #2B211A; margin-top: 4px; line-height: 1.6; }
     .appeal-contact a { color: #6B4A2E; text-decoration: none; font-weight: 700; }
     .appeal-rule { padding: 10px 28px 0; }
@@ -786,7 +787,9 @@
     .appeal-meta { display: flex; justify-content: space-between; gap: 16px; padding: 14px 30px 0; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600; color: #4A2410; line-height: 1.7; }
     .appeal-meta .right { text-align: right; }
     .appeal-signoff { display: flex; justify-content: flex-end; align-items: flex-end; gap: 28px; padding: 18px 30px 4px; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
-    .appeal-stamp { width: 104px; min-height: 104px; border-radius: 50%; border: 2px solid rgba(122,31,26,.75); color: rgba(122,31,26,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-9deg); font-family: 'Noto Sans Devanagari', sans-serif; font-size: 12.5px; font-weight: 800; line-height: 1.45; padding: 16px 12px; box-shadow: inset 0 0 0 1px rgba(122,31,26,.35); background: radial-gradient(circle, transparent 58%, rgba(122,31,26,.06) 100%); flex: none; }
+    .appeal-stamp { width: 112px; height: 112px; border-radius: 50%; border: 2.5px solid rgba(26,42,128,.72); color: rgba(26,42,128,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-8deg); font-family: 'Noto Sans Devanagari', sans-serif; font-size: 11px; font-weight: 800; line-height: 1.4; padding: 14px 10px; box-shadow: inset 0 0 0 1.5px rgba(26,42,128,.45), inset 0 0 0 5px #fff, inset 0 0 0 6px rgba(26,42,128,.35); background: radial-gradient(circle, rgba(26,42,128,.05) 0%, transparent 62%); flex: none; opacity: .92; }
+    .appeal-stamp .stamp-tree { font-size: 20px; line-height: 1; margin: 1px 0; }
+    .appeal-stamp .stamp-est { font-size: 8.5px; letter-spacing: .08em; }
     .appeal-signature { text-align: center; min-width: 210px; }
     .appeal-signature svg { display: block; margin: 0 auto 2px; }
     .appeal-signature .sig-text { font-size: 14px; font-weight: 700; color: #2B211A; line-height: 1.5; }
@@ -794,15 +797,16 @@
     @media (max-width: 560px) {
       .appeal-meta { padding: 12px 18px 0; font-size: 12.5px; }
       .appeal-signoff { padding: 14px 18px 2px; gap: 16px; }
-      .appeal-stamp { width: 76px; height: 76px; font-size: 8.5px; }
+      .appeal-stamp { width: 88px; height: 88px; font-size: 9.5px; padding: 10px 8px; }
+      .appeal-stamp .stamp-tree { font-size: 16px; }
       .appeal-signature { min-width: 160px; }
     }
     @media (max-width: 560px) {
-      .appeal-letterhead { padding: 22px 18px 14px; }
-      .appeal-letterhead img { width: 80px; height: 80px; }
-      .appeal-org { font-size: 22px; }
-      .appeal-org-en { font-size: 16px; }
-      .appeal-org-sub { font-size: 13px; }
+      .appeal-letterhead { padding: 20px 18px 14px; gap: 13px; }
+      .appeal-letterhead img { width: 76px; height: 76px; }
+      .appeal-org { font-size: 20px; }
+      .appeal-org-en { font-size: 15px; }
+      .appeal-org-sub { font-size: 12.5px; }
       .appeal-contact { font-size: 11.5px; }
       .appeal-rule { padding: 8px 18px 0; }
       .appeal-footer { margin: 10px 18px 0; font-size: 11.5px; }
@@ -1443,10 +1447,12 @@
       <div class="appeal-sheet">
         <div class="appeal-letterhead">
           <img src="assets/logo.png" alt="विश्व पौडेल वंशावली प्रतिष्ठान">
-          <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
-          <div class="appeal-org-en">World Poudel Genealogy Foundation</div>
-          <div class="appeal-org-sub">केन्द्रीय कार्यसमिति / वंशावली संकलन मूल समिति</div>
-          <div class="appeal-contact">वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a> | सम्पर्क: <a href="tel:+9779860004461">+977 9860004461</a></div>
+          <div class="appeal-head-text">
+            <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
+            <div class="appeal-org-en">World Poudel Genealogy Foundation</div>
+            <div class="appeal-org-sub">केन्द्रीय कार्यसमिति / वंशावली संकलन मूल समिति</div>
+            <div class="appeal-contact">वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a> | सम्पर्क: <a href="tel:+9779860004461">+977 9860004461</a></div>
+          </div>
         </div>
         <div class="appeal-rule" aria-hidden="true"><div class="appeal-rule-line"></div></div>
         <div class="appeal-meta">
@@ -1459,14 +1465,16 @@
         </div>
         <div class="appeal-signoff">
           <div class="appeal-stamp" aria-hidden="true">
-            <div>विश्व पौडेल</div>
-            <div>वंशावली प्रतिष्ठान</div>
-            <div>✦ नेपाल ✦</div>
+            <div>विश्व पौडेल वंशावली</div>
+            <div class="stamp-tree">🌳</div>
+            <div class="stamp-est">ESTD. 2083 • नेपाल</div>
+            <div>केन्द्रीय कार्यालय</div>
           </div>
           <div class="appeal-signature">
-            <svg width="168" height="46" viewBox="0 0 168 46" fill="none" aria-hidden="true">
-              <path d="M6 34 C28 8, 44 6, 52 20 C60 34, 44 40, 34 30 C48 14, 78 12, 96 26 C112 38, 124 18, 142 22 C154 25, 158 30, 164 26" stroke="#2B211A" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M18 40 C58 34, 116 36, 158 30" stroke="#2B211A" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+            <svg width="176" height="52" viewBox="0 0 176 52" fill="none" aria-hidden="true">
+              <path d="M8 38 C24 14, 38 8, 50 18 C60 26, 54 38, 42 34 C34 31, 40 20, 58 18 C76 16, 92 24, 104 32 C118 41, 128 20, 146 22 C156 23, 160 30, 168 26" stroke="#1B2A6B" stroke-width="2.1" stroke-linecap="round" opacity=".88"/>
+              <path d="M14 44 C52 38, 112 40, 162 34" stroke="#1B2A6B" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+              <path d="M62 12 C84 8, 104 14, 118 24" stroke="#1B2A6B" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>
             </svg>
             <div class="sig-text">हार्दिक सद्भाव सहित,</div>
             <div class="sig-text">मूल संकलन तथा अभियान समिति</div>
