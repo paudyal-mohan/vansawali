@@ -761,7 +761,7 @@
     .modal-backdrop.open { display: flex; }
     .appeal-backdrop { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 18px; background: rgba(20,15,12,.62); }
     .appeal-backdrop.open { display: flex; }
-    .appeal-sheet { background: var(--surface); width: min(680px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+    .appeal-sheet { background: var(--surface); width: min(680px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; }
     .appeal-content { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 17px; line-height: 1.85; color: #1F1A17; font-weight: 500; text-align: justify; }
     .appeal-content h3 { color: var(--primary); font-size: 21px; line-height: 1.45; margin: 0 0 14px; text-align: left; }
     .appeal-content p { margin: 0 0 12px; }
@@ -4332,24 +4332,47 @@
     }
 
     let appealShownThisLoad = false;
+    function cleanAppealHtmlForPopup(rawHtml) {
+      const box = document.createElement('div');
+      box.innerHTML = String(rawHtml || '');
+      let titleText = '';
+      const firstH = box.querySelector('h3,h4,h2,h1');
+      if (firstH) {
+        titleText = firstH.textContent.trim();
+        firstH.remove();
+      }
+      // Malformed nesting (<h3><p>...</p></h3>) बाट बाँकी tag हरू unwrap गर्ने
+      let changed = true;
+      while (changed) {
+        changed = false;
+        box.querySelectorAll('h3,h4,h2,h1').forEach(el => {
+          const parent = el.parentNode;
+          if (!parent) return;
+          while (el.firstChild) parent.insertBefore(el.firstChild, el);
+          parent.removeChild(el);
+          changed = true;
+        });
+      }
+      const out = box.innerHTML.trim().replace(/^\s+/, '');
+      return { html: out, titleText };
+    }
+
     function showAppealPopupOnce() {
       if (appealShownThisLoad) return;
       appealShownThisLoad = true;
-      const html = String(aboutCache.appealHtml || '').trim();
-      if (!html) return;
+      const htmlRaw = String(aboutCache.appealHtml || '').trim();
+      if (!htmlRaw) return;
       const body = document.getElementById('appealBody');
       const modal = document.getElementById('appealModal');
       if (!body || !modal) return;
-      body.innerHTML = html;
+      const cleaned = cleanAppealHtmlForPopup(htmlRaw);
+      const titleEl = document.getElementById('appealTitle');
+      if (titleEl) titleEl.textContent = cleaned.titleText || 'आत्मीय अपिल: हाम्रो जरा जोगाउने यो महाअभियानमा तपाईंको साथ';
+      body.innerHTML = cleaned.html;
       modal.classList.add('open');
       document.body.style.overflow = 'hidden';
-      const titleMatch = html.match(/<h3[^>]*>(.*?)<\/h3>/i);
-      if (titleMatch) {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = titleMatch[1];
-        const txt = tmp.textContent.trim();
-        if (txt) document.getElementById('appealTitle').textContent = txt;
-      }
+      const sheet = modal.querySelector('.appeal-sheet');
+      if (sheet) sheet.scrollTop = 0;
       const btn = document.getElementById('appealCloseBtn');
       if (btn) btn.focus();
     }
