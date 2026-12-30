@@ -759,56 +759,6 @@
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
-    .appeal-backdrop { position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: 18px; background: rgba(20,15,12,.62); }
-    .appeal-backdrop.open { display: flex; }
-    .appeal-sheet { background: #FFFDF6; width: min(720px, 100%); max-height: 88vh; overflow-y: auto; border-radius: 10px; padding: 0; box-shadow: 0 24px 70px rgba(0,0,0,.35); -webkit-overflow-scrolling: touch; border: 1px solid #E3D5BE; }
-    .appeal-letterhead { padding: 30px 28px 14px; text-align: center; background: linear-gradient(180deg, #FFF8EE 0%, #FFFDF8 70%, #FFFFFF 100%); border-bottom: none; position: relative; }
-    .appeal-org { font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; font-size: 30px; font-weight: 800; color: #111111; line-height: 1.35; margin: 0; letter-spacing: .01em; }
-    .appeal-org-en { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; font-size: 21px; font-weight: 800; color: #111111; line-height: 1.3; margin-top: 3px; }
-    .appeal-org-sub { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 15.5px; font-weight: 800; color: #7A1F1A; margin-top: 7px; line-height: 1.5; }
-    .appeal-contact { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; color: #2B211A; margin-top: 4px; line-height: 1.6; }
-    .appeal-contact a { color: #2B211A; text-decoration: none; font-weight: 700; }
-    .appeal-rule { margin: 12px 28px 0; padding: 7px 10px; background: repeating-linear-gradient(90deg, #7A1F1A 0 10px, #C9A227 10px 16px, #7A1F1A 16px 26px); border-top: 2px solid #7A1F1A; border-bottom: 2px solid #7A1F1A; height: 16px; box-sizing: border-box; }
-    .appeal-body-wrap { padding: 24px 30px 8px; }
-    .appeal-heading { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; color: var(--primary); line-height: 1.45; margin: 0 0 16px; text-align: center; }
-    .appeal-content { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 15px; line-height: 1.78; color: #2B211A; font-weight: 400; text-align: justify; }
-    .appeal-content h3 { color: var(--primary); font-size: 17px; font-weight: 700; line-height: 1.45; margin: 18px 0 8px; text-align: left; }
-    .appeal-content p { margin: 0 0 10px; }
-    .appeal-content ul, .appeal-content ol { margin: 0 0 12px; padding-left: 28px; }
-    .appeal-content li { margin-bottom: 7px; padding-left: 4px; }
-    .appeal-content li::marker { color: var(--primary); font-weight: 700; }
-    .appeal-actions { padding: 14px 30px 8px; display: flex; justify-content: center; background: #fff; }
-    .appeal-footer { margin: 10px 28px 0; padding: 12px 0 16px; border-top: 2px solid #7A1F1A; box-shadow: 0 -4px 0 -2px #C9A227; text-align: center; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; color: #6B4A2E; line-height: 1.6; }
-    .appeal-footer a { color: #6B4A2E; text-decoration: none; font-weight: 700; }
-    .appeal-meta { display: flex; justify-content: space-between; gap: 16px; padding: 14px 30px 0; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600; color: #4A2410; line-height: 1.7; }
-    .appeal-meta .right { text-align: right; }
-    .appeal-signoff { display: flex; justify-content: flex-end; align-items: flex-end; gap: 34px; padding: 20px 30px 4px; font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
-    .appeal-stamp { width: 118px; height: 118px; border-radius: 50%; border: 2.5px solid rgba(26,42,128,.72); color: rgba(26,42,128,.82); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-8deg); font-family: 'Noto Sans Devanagari', sans-serif; font-size: 11.5px; font-weight: 800; line-height: 1.5; padding: 14px 12px; box-shadow: inset 0 0 0 1.5px rgba(26,42,128,.40), inset 0 0 0 5px #fff, inset 0 0 0 6px rgba(26,42,128,.30); background: radial-gradient(circle, rgba(26,42,128,.04) 0%, transparent 62%); flex: none; opacity: .92; }
-    .appeal-stamp .stamp-est { font-size: 9px; letter-spacing: .08em; }
-    .appeal-stamp .stamp-logo { width: 48px; height: 48px; object-fit: contain; margin: 3px 0; opacity: .95; }
-    .appeal-signature { text-align: center; min-width: 210px; }
-    .appeal-signature svg { display: block; margin: 0 auto 2px; }
-    .appeal-signature .sig-text { font-size: 14px; font-weight: 700; color: #2B211A; line-height: 1.5; }
-    .appeal-signature .sig-sub { font-size: 12.5px; font-weight: 600; color: #6B4A2E; }
-    @media (max-width: 560px) {
-      .appeal-meta { padding: 12px 18px 0; font-size: 12.5px; }
-      .appeal-signoff { padding: 14px 18px 2px; gap: 16px; }
-      .appeal-stamp { width: 88px; height: 88px; font-size: 9.5px; padding: 10px 8px; }
-      .appeal-signature { min-width: 160px; }
-    }
-    @media (max-width: 560px) {
-      .appeal-letterhead { padding: 22px 18px 12px; }
-      .appeal-org { font-size: 22px; }
-      .appeal-org-en { font-size: 16px; }
-      .appeal-org-sub { font-size: 13px; }
-      .appeal-contact { font-size: 11.5px; }
-      .appeal-rule { margin: 10px 18px 0; }
-      .appeal-footer { margin: 10px 18px 0; font-size: 11.5px; }
-      .appeal-body-wrap { padding: 18px 18px 4px; }
-      .appeal-actions { padding: 12px 18px 18px; }
-      .appeal-heading { font-size: 18px; }
-      .appeal-content { font-size: 14.5px; }
-    }
     .modal-sheet {
       background: var(--surface);
       width: 100%;
@@ -1380,16 +1330,6 @@
               <button type="button" class="tb-btn" onclick="aboutClearFormat()">Format हटाउने</button>
             </div>
             <div id="abHistory" class="rich-editor" contenteditable="true" data-placeholder="पौडेल वंशावलीको इतिहास लेख्नुहोस्…" style="width:100%;min-height:180px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
-            <label style="font-size:13px;font-weight:600;" id="uiAbAppealLabel">आत्मीय अपिल (website खोल्दा popup)</label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="tb-btn" onclick="appealWrap('strong')"><b>B</b></button>
-              <button type="button" class="tb-btn" onclick="appealWrap('em')"><i>I</i></button>
-              <button type="button" class="tb-btn" onclick="appealWrap('h3')">शीर्षक</button>
-              <button type="button" class="tb-btn" onclick="appealWrap('p')">अनुच्छेद</button>
-              <button type="button" class="tb-btn" onclick="appealWrap('ul')">सूची</button>
-              <button type="button" class="tb-btn" onclick="appealClearFormat()">Format हटाउने</button>
-            </div>
-            <div id="abAppeal" class="rich-editor" contenteditable="true" data-placeholder="website खोल्दा देखिने आत्मीय अपिल लेख्नुहोस्…" style="width:100%;min-height:170px;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;background:#fff;"></div>
             <label style="font-size:13px;font-weight:600;" id="uiAbOffLabel">समितिका पदाधिकारीहरू (नाम + पद)</label>
             <div id="abOfficersRows" style="display:grid;gap:8px;"></div>
             <div>
@@ -1435,54 +1375,6 @@
       </button>
     </nav>
     </div><!-- /.main-col -->
-
-    <!-- आत्मीय अपिल — website खोल्दा पहिले देखिने popup -->
-    <div class="appeal-backdrop" id="appealModal" role="dialog" aria-modal="true" aria-labelledby="appealTitle" onclick="closeAppealPopup(event)">
-      <div class="appeal-sheet" style="cursor:pointer;" title="बन्द गर्न छुनुहोस्">
-        <div class="appeal-letterhead">
-          <div class="appeal-org">विश्व पौडेल वंशावली प्रतिष्ठान</div>
-          <div class="appeal-org-en">World Poudel Genealogy Foundation</div>
-          <div class="appeal-org-sub">केन्द्रीय कार्यसमिति / वंशावली संकलन मूल समिति</div>
-          <div class="appeal-contact">वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> | इमेल: <a href="mailto:info@mpp.com.np">info@mpp.com.np</a> | सम्पर्क: <a href="tel:+9779860004461">+977 9860004461</a></div>
-        </div>
-        <div class="appeal-rule" aria-hidden="true"></div>
-        <div class="appeal-meta">
-          <div>पत्र संख्या: १५०/२०८३/०८४<br>चलानी नं.: १०८/२०८३</div>
-          <div class="right">मिति: <span id="appealDate">२०८२/०९/१५</span><br>स्थान: काठमाडौं, नेपाल</div>
-        </div>
-        <div class="appeal-body-wrap">
-          <h2 id="appealTitle" class="appeal-heading">आत्मीय अपिल</h2>
-          <div id="appealBody" class="appeal-content">लोड हुँदैछ…</div>
-        </div>
-        <div class="appeal-signoff">
-          <div class="appeal-stamp" aria-hidden="true">
-            <div>विश्व पौडेल वंशावली प्रतिष्ठान</div>
-            <img class="stamp-logo" src="assets/logo.png" alt="">
-            <div class="stamp-est">ESTD. 2083 • नेपाल</div>
-            <div>केन्द्रीय कार्यालय</div>
-          </div>
-          <div class="appeal-signature">
-            <svg width="184" height="56" viewBox="0 0 184 56" fill="none" aria-hidden="true">
-              <path d="M10 40 C24 16, 40 8, 54 18 C66 27, 58 40, 46 36 C36 32, 44 20, 64 18 C84 16, 100 24, 112 34 C126 44, 136 22, 154 24 C164 25, 168 32, 176 27" stroke="#111111" stroke-width="2.2" stroke-linecap="round" opacity=".92"/>
-              <path d="M16 47 C56 40, 118 42, 170 36" stroke="#111111" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
-              <path d="M68 11 C92 7, 112 13, 126 24" stroke="#111111" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
-            </svg>
-            <div class="sig-text">हार्दिक सद्भाव सहित,</div>
-            <div class="sig-text">मूल संकलन तथा अभियान समिति</div>
-            <div class="sig-sub">विश्व पौडेल वंशावली प्रतिष्ठान</div>
-          </div>
-        </div>
-        <div class="appeal-actions">
-          <button type="button" class="btn btn-primary" id="appealCloseBtn" onclick="closeAppealPopup()">ठीक छ, अगाडि बढ्नुहोस्</button>
-        </div>
-        <div class="appeal-footer">
-          विश्व पौडेल वंशावली प्रतिष्ठान (World Poudel Genealogy Foundation) |
-          वेबसाइट: <a href="https://mpp.com.np/" target="_blank" rel="noopener">https://mpp.com.np/</a> |
-          सम्पर्क: <a href="tel:+9779860004461">+977 9860004461</a><br>
-          ‘हाम्रो वंश, हाम्रो पहिचान, हाम्रो भविष्य - पुर्खाको विरासत, सन्ततिको नासो’
-        </div>
-      </div>
-    </div>
 
     <!-- Admin Login Modal -->
     <div class="modal-backdrop" id="adminModal" onclick="if(event.target===this) closeModal('adminModal')">
@@ -2378,8 +2270,6 @@
         abSaveBtn: 'Save गर्नुहोस्',
         abHistEmpty: 'इतिहास विवरण छिट्टै यहाँ देखिनेछ।',
         abOffEmpty: 'पदाधिकारी विवरण छिट्टै यहाँ देखिनेछ।',
-        abAppealLabel: 'आत्मीय अपिल (website खोल्दा popup)',
-        appealCloseBtn: 'ठीक छ, अगाडि बढ्नुहोस्',
         adminTitle: '🔒 Admin Login (Super Admin)',
         adminDesc: 'यो token GitHub बाट बनाएको Fine-grained Personal Access Token हो — जसमा यो repo (<strong>paudyal-mohan/vansawali</strong>) को <strong>Contents: Read/Write</strong> मात्र permission हुन्छ। Token तपाइँको browser session मा मात्र रहन्छ; यो कसैसँग share नगर्नुहोस्।',
         adminCancel: 'रद्द गर्नुहोस्',
@@ -2477,8 +2367,6 @@
         abSaveBtn: 'Save',
         abHistEmpty: 'History will appear here soon.',
         abOffEmpty: 'Officer details will appear here soon.',
-        abAppealLabel: 'Heartfelt Appeal (popup when website opens)',
-        appealCloseBtn: 'OK, Continue',
         adminTitle: '🔒 Admin Login (Super Admin)',
         adminDesc: 'This is a Fine-grained Personal Access Token created on GitHub — with <strong>Contents: Read/Write</strong> permission for this repo (<strong>paudyal-mohan/vansawali</strong>) only. The token stays in your browser session; never share it with anyone.',
         adminCancel: 'Cancel',
@@ -2614,8 +2502,6 @@
       byIdText('uiAbOffLabel', t.abOffLabel);
       byIdText('uiAbAddBtn', t.abAddBtn);
       byIdText('uiAbSaveBtn', t.abSaveBtn);
-      byIdText('uiAbAppealLabel', t.abAppealLabel);
-      byIdText('appealCloseBtn', t.appealCloseBtn);
       byIdText('uiAdminTitle', t.adminTitle);
       byIdText('uiAdminDesc', t.adminDesc);
       byIdText('uiAdminCancel', t.adminCancel);
@@ -4313,7 +4199,7 @@
     let aboutSaving = false;
     let aboutFormBaseVersion = -1;
     let aboutFormBaseHistory = '';
-    let aboutFormBaseAppeal = '';
+
 
     async function loadAbout(fillForm) {
       try {
@@ -4409,96 +4295,9 @@
       return out;
     }
 
-    let appealShownThisLoad = false;
-    function cleanAppealHtmlForPopup(rawHtml) {
-      const box = document.createElement('div');
-      box.innerHTML = String(rawHtml || '');
-      let titleText = '';
-      const firstH = box.querySelector('h3,h4,h2,h1');
-      if (firstH) {
-        titleText = firstH.textContent.trim();
-        firstH.remove();
-      }
-      // Malformed nesting (<h3><p>...</p></h3>) बाट बाँकी tag हरू unwrap गर्ने
-      let changed = true;
-      while (changed) {
-        changed = false;
-        box.querySelectorAll('h3,h4,h2,h1').forEach(el => {
-          const parent = el.parentNode;
-          if (!parent) return;
-          while (el.firstChild) parent.insertBefore(el.firstChild, el);
-          parent.removeChild(el);
-          changed = true;
-        });
-      }
-      const out = box.innerHTML.trim().replace(/^\s+/, '');
-      return { html: out, titleText };
-    }
-
-    function showAppealPopupOnce() {
-      if (appealShownThisLoad) return;
-      appealShownThisLoad = true;
-      const htmlRaw = String(aboutCache.appealHtml || '').trim();
-      if (!htmlRaw) return;
-      const body = document.getElementById('appealBody');
-      const modal = document.getElementById('appealModal');
-      if (!body || !modal) return;
-      const cleaned = cleanAppealHtmlForPopup(htmlRaw);
-      const titleEl = document.getElementById('appealTitle');
-      if (titleEl) titleEl.textContent = cleaned.titleText || 'आत्मीय अपिल: हाम्रो जरा जोगाउने यो महाअभियानमा तपाईंको साथ';
-      body.innerHTML = cleaned.html;
-      modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      const sheet = modal.querySelector('.appeal-sheet');
-      if (sheet) sheet.scrollTop = 0;
-      const dateEl = document.getElementById('appealDate');
-      if (dateEl) {
-        try {
-          const fmt = new Intl.DateTimeFormat('ne-NP', { calendar: 'nepali', numberingSystem: 'deva', year: 'numeric', month: '2-digit', day: '2-digit' });
-          const parts = fmt.formatToParts(new Date());
-          const y = parts.find(p => p.type === 'year')?.value || '';
-          const m = parts.find(p => p.type === 'month')?.value || '';
-          const d = parts.find(p => p.type === 'day')?.value || '';
-          if (y && m && d) dateEl.textContent = y + '/' + m + '/' + d;
-        } catch (e) { /* default मिति नै रहन्छ */ }
-      }
-      const btn = document.getElementById('appealCloseBtn');
-      // जहाँ छोए पनि बन्द हुने (button, sheet, backdrop) — capture phase मा पनि काम गर्छ
-      if (!modal.dataset.appealBound) {
-        modal.dataset.appealBound = '1';
-        modal.addEventListener('click', closeAppealPopup, true);
-        modal.addEventListener('touchend', closeAppealPopup, { capture: true, passive: true });
-        modal.addEventListener('mousedown', closeAppealPopup, true);
-        modal.addEventListener('pointerup', closeAppealPopup, true);
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') closeAppealPopup(e);
-        });
-      }
-      if (btn) btn.focus();
-    }
-    function closeAppealPopup(ev) {
-      try {
-        // लिङ्कहरू (website/email/phone) मा click गर्दा popup बन्द नगर्ने
-        if (ev && ev.target && ev.target.closest && ev.target.closest('a')) return;
-        const modal = document.getElementById('appealModal');
-        if (modal) modal.classList.remove('open');
-        document.body.style.overflow = '';
-        appealShownThisLoad = true;
-      } catch (e) {
-        const modal = document.getElementById('appealModal');
-        if (modal) modal.classList.remove('open');
-        document.body.style.overflow = '';
-      }
-    }
-
-    function appealWrap(tag) { richWrap('abAppeal', tag); }
-    function appealClearFormat() { richExec('abAppeal', 'removeFormat'); }
-
     function fillAboutForm() {
       const ta = document.getElementById('abHistory');
       if (ta) ta.innerHTML = aboutCache.historyHtml || '';
-      const ape = document.getElementById('abAppeal');
-      if (ape) ape.innerHTML = aboutCache.appealHtml || '';
       const box = document.getElementById('abOfficersRows');
       if (box) box.innerHTML = '';
       const officers = Array.isArray(aboutCache.officers) ? aboutCache.officers : [];
@@ -4506,7 +4305,6 @@
       else addOfficerRow();
       aboutFormBaseVersion = aboutCache.version || 0;
       aboutFormBaseHistory = aboutCache.historyHtml || '';
-      aboutFormBaseAppeal = aboutCache.appealHtml || '';
     }
 
     function aboutWrap(tag) { richWrap('abHistory', tag); }
@@ -4549,7 +4347,7 @@
           return { id: o.id, name: o.name, post: o.post, note: o.note, photoUrl };
         });
         let finalHistory = sanitizeNewsHtml(document.getElementById('abHistory').innerHTML);
-        let finalAppeal = sanitizeNewsHtml(document.getElementById('abAppeal')?.innerHTML || '');
+
         // Stale-form merge: form भरिएपछि remote बदलिएको छ भने officers name अनुसार merge
         // (blank/stale form ले remote officers कहिल्यै erase गर्दैन)
         if ((remote.version || 0) !== aboutFormBaseVersion) {
@@ -4562,21 +4360,17 @@
           });
           const userEditedHistory = finalHistory !== sanitizeNewsHtml(aboutFormBaseHistory || '');
           if (!userEditedHistory && remote.historyHtml) finalHistory = remote.historyHtml;
-          const userEditedAppeal = finalAppeal !== sanitizeNewsHtml(aboutFormBaseAppeal || '');
-          if (!userEditedAppeal && remote.appealHtml) finalAppeal = remote.appealHtml;
         }
         const outObj = {
           version: (remote.version || 0) + 1,
           updatedAt: new Date().toISOString(),
           historyHtml: finalHistory,
-          appealHtml: finalAppeal,
           officers: finalOfficers
         };
         await putFilesAtomicStandalone([...photoFiles, { path: 'about.json', content: b64utf8(JSON.stringify(outObj, null, 2)) }], 'Update about page');
         aboutCache = outObj;
         aboutFormBaseVersion = outObj.version || 0;
         aboutFormBaseHistory = outObj.historyHtml || '';
-        aboutFormBaseAppeal = outObj.appealHtml || '';
         renderAbout();
         showToast(lang === 'ne' ? 'हाम्रो बारेमा अपडेट भयो!' : 'About updated!');
       } catch (e) {
@@ -4623,7 +4417,6 @@
       else { renderDashboard(); renderMembers(); }
       loadNotices();
       await loadAbout(true);
-      showAppealPopupOnce();
       await validateAdminSession();
     });
   </script>
