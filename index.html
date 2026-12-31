@@ -2094,7 +2094,7 @@
         serverVersion = (cloudObj && cloudObj.version) || 0;
         // ठूलो data (करिब ४,३००+ सदस्य) भए scale mode: manifest version हेरेर merge base लिने
         const estBytes = JSON.stringify(members).length;
-        const largeMode = estBytes > 300000;
+        const largeMode = estBytes > 150000;
         let prevFullMembers = null;
         if (largeMode) {
           try {
