@@ -6,7 +6,7 @@ compatibility_date = "2024-11-01"
 # wrangler kv namespace create TOKENS
 [[kv_namespaces]]
 binding = "TOKENS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "3bde4e5681c94feda2707d368608e3b8"
 
 # Secrets (wrangler secret put बाट राख्ने):
 #   ADMIN_SECRET                — website admin form ले प्रयोग गर्ने गोप्य कोड
