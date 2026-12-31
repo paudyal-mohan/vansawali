@@ -3666,6 +3666,13 @@
       }
 
       const parentId = document.getElementById('fParent').value;
+      // उही नाम + उही Parent भएको member पहिले नै छ भने duplicate रोक्छ (M-774/M-785 जस्तो गल्ती)
+      const sameNameParent = members.find(x => x.ID !== editId && (x['पूरा नाम'] || '').trim() === name && (x['Parent ID'] || '') === parentId);
+      if (sameNameParent) {
+        if (!confirm(lang === 'ne'
+          ? `“${name}” नामको सदस्य (${sameNameParent.ID}) यसै Parent अन्तर्गत पहिले नै छ। फेरि थप्ने हो?`
+          : `A member named “${name}” (${sameNameParent.ID}) already exists under this parent. Add again anyway?`)) return;
+      }
       const parent = members.find(m => m.ID === parentId);
       const genNum = parent ? nepaliToNum(parent['पुस्ता नं']) + 1 : 1;
       const genLabel = customGen || `पुस्ता ${numToNepali(genNum)}`;
