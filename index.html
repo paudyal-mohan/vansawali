@@ -2094,7 +2094,7 @@
         serverVersion = (cloudObj && cloudObj.version) || 0;
         // ठूलो data (करिब ४,३००+ सदस्य) भए scale mode: manifest version हेरेर merge base लिने
         const estBytes = JSON.stringify(members).length;
-        const largeMode = estBytes > 3000000;
+        const largeMode = estBytes > 300000;
         let prevFullMembers = null;
         if (largeMode) {
           try {
@@ -2145,20 +2145,26 @@
             if (cloudObj) serverVersion = cloudObj.version || serverVersion;
           }
         }
-        const remoteMembers = prevFullMembers || ((cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : []);
+        const remoteMembersRaw = prevFullMembers || ((cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : []);
+        const remoteMembers = (() => {
+          const seen = new Set(); const out = [];
+          (remoteMembersRaw || []).forEach(rm => { if (!seen.has(rm.ID)) { seen.add(rm.ID); out.push(rm); } });
+          return out;
+        })();
         window._cloudMembersBackup = remoteMembers.length ? remoteMembers : members;
         const localById = {};
         members.forEach(m => { localById[m.ID] = m; });
         const merged = [];
         const seenIds = new Set();
         remoteMembers.forEach(rm => {
+          if (seenIds.has(rm.ID)) return;
           seenIds.add(rm.ID);
           const lm = localById[rm.ID];
           if (!lm) { merged.push(rm); return; }
           const useLocal = window._editedMemberId && lm.ID === window._editedMemberId;
           merged.push(useLocal ? lm : mergeMember(lm, rm));
         });
-        members.forEach(m => { if (!seenIds.has(m.ID)) merged.push(m); });
+        members.forEach(m => { if (m.ID && !seenIds.has(m.ID)) { seenIds.add(m.ID); merged.push(m); } });
         members = merged;
         const preMergeSnapshot = new Map();
         remoteMembers.forEach(rm => { preMergeSnapshot.set(rm.ID, rm); });
@@ -2927,7 +2933,13 @@
     }
 
     function getChildren(id) {
-      return members.filter(m => m['Parent ID'] === id);
+      const seen = new Set();
+      return members.filter(m => {
+        if (m['Parent ID'] !== id) return false;
+        if (seen.has(m.ID)) return false;
+        seen.add(m.ID);
+        return true;
+      });
     }
 
     function renderTreeNode(member) {
