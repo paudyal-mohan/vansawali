@@ -13,7 +13,14 @@
  *   Secret: FCM_SERVICE_ACCOUNT_JSON  (Firebase service account JSON string)
  */
 
-const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
+const CORS_HEADERS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'content-type, x-admin-secret',
+  'access-control-max-age': '86400',
+};
+
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', ...CORS_HEADERS };
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -88,6 +95,9 @@ async function sendToToken(accessToken, projectId, fcmToken, title, body, data) 
 
 export default {
   async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
