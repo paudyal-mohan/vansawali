@@ -1316,6 +1316,21 @@
           <div id="approvalPreview" style="display:none; margin-top:12px;"></div>
         </div>
 
+        <div class="backup-card admin-only" id="pushCard">
+          <h3 id="uiPushTitle">📣 Push Notification (Android App)</h3>
+          <p id="uiPushDesc">Super Admin ले यहाँबाट सबै Android प्रयोगकर्ताको फोनमा सिधा notification पठाउन सक्नुहुन्छ (जस्तै भोलिको मिटिङ सूचना)। Worker URL र Admin Secret (Cloudflare Worker secret सँग मिल्ने) चाहिन्छ।</p>
+          <div style="display:grid;gap:8px;">
+            <input type="text" id="pushWorkerUrl" placeholder="Worker URL (जस्तै: https://push.mpp.com.np)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;" />
+            <input type="password" id="pushAdminSecret" placeholder="Admin Secret (Worker secret)" autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;" />
+            <input type="text" id="pushTitle" placeholder="शीर्षक (जस्तै: महत्त्वपूर्ण सूचना)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;" />
+            <textarea id="pushBody" rows="3" placeholder="सन्देश लेख्नुहोस्… (जस्तै: भोलि बिहान १० बजे मिटिङ छ)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;line-height:1.6;"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-primary" id="uiPushSendBtn" onclick="sendPushNotification()">📣 सबैमा पठाउनुहोस्</button>
+              <span id="pushResult" style="font-size:12.5px;color:var(--text-muted);"></span>
+            </div>
+          </div>
+        </div>
+
         <div class="backup-card admin-only">
           <h3 id="uiResetTitle">🔄 डेटा रिफ्रेश</h3>
           <p id="uiResetDesc">Cloud बाट सबैभन्दा ताजा डेटा फेरि लोड गर्नुहोस्। यसले local view मात्र refresh गर्छ, cloud data बदलिँदैन।</p>
@@ -2339,6 +2354,9 @@
         resetTitle: '🔄 डेटा रिफ्रेश',
         resetDesc: 'Cloud बाट सबैभन्दा ताजा डेटा फेरि लोड गर्नुहोस्। यसले local view मात्र refresh गर्छ, cloud data बदलिँदैन।',
         btnReset: 'Cloud बाट ताजा डेटा लोड गर्नुहोस्',
+        pushTitle: '📣 Push Notification (Android App)',
+        pushDesc: 'Super Admin ले यहाँबाट सबै Android प्रयोगकर्ताको फोनमा सिधा notification पठाउन सक्नुहुन्छ (जस्तै भोलिको मिटिङ सूचना)। Worker URL र Admin Secret (Cloudflare Worker secret सँग मिल्ने) चाहिन्छ।',
+        pushSendBtn: '📣 सबैमा पठाउनुहोस्',
         searchDashPh: '🔍 नाम वा ID (जस्तै: M-141, रामचन्द्र) खोज्नुहोस्...',
         searchMemberPh: '🔍 नाम, ID वा जीवनसाथी खोज्नुहोस्...',
         allGensOpt: 'सबै पुस्ता',
@@ -2446,6 +2464,9 @@
         resetTitle: '🔄 Refresh Data',
         resetDesc: 'Reload the latest data from cloud. This only refreshes the local view; cloud data is unchanged.',
         btnReset: 'Reload Latest Data from Cloud',
+        pushTitle: '📣 Push Notification (Android App)',
+        pushDesc: 'Super Admin can send a direct notification to all Android users from here (e.g. tomorrow\'s meeting). Requires the Worker URL and Admin Secret matching the Cloudflare Worker secret.',
+        pushSendBtn: '📣 Send to All',
         searchDashPh: '🔍 Search name or ID (e.g. M-141, Ramchandra)...',
         searchMemberPh: '🔍 Search name, ID or spouse...',
         allGensOpt: 'All Generations',
@@ -2578,6 +2599,9 @@
       document.getElementById('uiResetTitle').textContent = t.resetTitle;
       document.getElementById('uiResetDesc').textContent = t.resetDesc;
       document.getElementById('uiBtnReset').textContent = t.btnReset;
+      document.getElementById('uiPushTitle').textContent = t.pushTitle;
+      document.getElementById('uiPushDesc').textContent = t.pushDesc;
+      document.getElementById('uiPushSendBtn').textContent = t.pushSendBtn;
       document.querySelectorAll('.js-app-title').forEach(el => el.textContent = t.appTitle);
       document.querySelectorAll('.js-app-sub').forEach(el => el.textContent = t.appSub);
       document.querySelectorAll('.js-nav-home').forEach(el => el.textContent = t.navHome);
@@ -4571,6 +4595,53 @@
         showToast('Save fail: ' + e.message, 12000);
       } finally { aboutSaving = false; }
     }
+
+    async function sendPushNotification() {
+      if (!(await requireAdmin(lang === 'ne' ? 'Push पठाउने' : 'Send Push'))) return;
+      const workerUrl = (document.getElementById('pushWorkerUrl').value || '').trim().replace(/\/+$/, '');
+      const secret = (document.getElementById('pushAdminSecret').value || '').trim();
+      const title = (document.getElementById('pushTitle').value || '').trim() || 'पौडेल वंशावली';
+      const body = (document.getElementById('pushBody').value || '').trim();
+      const resultEl = document.getElementById('pushResult');
+      const setResult = (msg) => { if (resultEl) resultEl.textContent = msg; };
+      if (!workerUrl) { setResult(lang === 'ne' ? 'Worker URL लेख्नुहोस्।' : 'Enter the Worker URL.'); return; }
+      if (!secret) { setResult(lang === 'ne' ? 'Admin Secret लेख्नुहोस्।' : 'Enter the Admin Secret.'); return; }
+      if (!body) { setResult(lang === 'ne' ? 'सन्देश लेख्नुहोस्।' : 'Write a message.'); return; }
+      if (!confirm(lang === 'ne'
+        ? `सबै Android प्रयोगकर्तालाई यो notification पठाउने हो?\n\n“${title}”\n${body}`
+        : `Send this notification to all Android users?\n\n“${title}”\n${body}`)) return;
+      setResult(lang === 'ne' ? 'पठाउँदैछ…' : 'Sending…');
+      try {
+        const savedUrl = workerUrl;
+        try { localStorage.setItem('paudel_push_url', savedUrl); } catch (e) {}
+        const res = await fetch(savedUrl + '/send', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'X-Admin-Secret': secret },
+          body: JSON.stringify({ title, body, type: 'news' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+        const msg = lang === 'ne'
+          ? `पठाइयो! ${data.sent ?? 0} फोनमा पुग्यो, ${data.failed ?? 0} fail।`
+          : `Sent! Delivered to ${data.sent ?? 0} phones, ${data.failed ?? 0} failed.`;
+        setResult(msg);
+        showToast(msg);
+      } catch (e) {
+        const msg = (lang === 'ne' ? 'Push fail: ' : 'Push failed: ') + e.message;
+        setResult(msg);
+        showToast(msg, 12000);
+      }
+    }
+    (function initPushUrlField() {
+      try {
+        const saved = localStorage.getItem('paudel_push_url');
+        const el = document.getElementById('pushWorkerUrl');
+        if (el && saved) el.value = saved;
+        else if (el) el.value = 'https://push.mpp.com.np';
+      } catch (e) {}
+    })();
 
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
