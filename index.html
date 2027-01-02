@@ -2092,24 +2092,28 @@
         throw new Error(`GitHub save fail (refupdate) ${String(lastErr).slice(0, 160)}`);
       };
       try {
-        const curRes = await fetch(`https://api.github.com/repos/${repo}/contents/data.json`, { headers });
-        if (!curRes.ok) throw new Error('data.json पाइएन (' + curRes.status + ')');
-        const cur = await curRes.json();
         const now = new Date();
         const pad = n => String(n).padStart(2, '0');
         const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
         // १) Server data पढ्ने — stale tab भए पनि safe merge गर्ने (कुनै record हराउँदैन)
-        let serverVersion = 0;
-        let cloudObj = null;
-        let remoteB64 = String(cur.content || '').replace(/\s/g, '');
+        showToast(lang === 'ne' ? 'Server data सँग मिलाउँदै…' : 'Merging with server data…');
         const decodeB64Json = (b64) => {
           try { return JSON.parse(decodeURIComponent(escape(atob(String(b64 || '').replace(/\s/g, ''))))); } catch (e) { return null; }
         };
-        if (remoteB64) cloudObj = decodeB64Json(remoteB64);
-        serverVersion = (cloudObj && cloudObj.version) || 0;
-        // ठूलो data (करिब ४,३००+ सदस्य) भए scale mode: manifest version हेरेर merge base लिने
+        // ठूलो data भए scale mode: data.json (~460KB+) download नगरी manifest बाटै merge base लिने (गति)
         const estBytes = JSON.stringify(members).length;
         const largeMode = estBytes > 150000;
+        let serverVersion = 0;
+        let cloudObj = null;
+        let remoteB64 = '';
+        if (!largeMode) {
+          const curRes = await fetch(`https://api.github.com/repos/${repo}/contents/data.json`, { headers });
+          if (!curRes.ok) throw new Error('data.json पाइएन (' + curRes.status + ')');
+          const cur = await curRes.json();
+          remoteB64 = String(cur.content || '').replace(/\s/g, '');
+          if (remoteB64) cloudObj = decodeB64Json(remoteB64);
+          serverVersion = (cloudObj && cloudObj.version) || 0;
+        }
         let prevFullMembers = null;
         if (largeMode) {
           try {
@@ -2137,28 +2141,44 @@
               const shaByPath = {};
               treeEntries.forEach(e => { shaByPath[e.path] = e.sha; });
               const fetchedRemote = [];
-              for (const sh of manJson.shards) {
-                const bSha = shaByPath[sh.path];
-                if (!bSha) continue;
-                const bRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${bSha}`, { headers });
-                if (!bRes.ok) continue;
-                const sj = decodeB64Json((await bRes.json()).content || '');
-                if (sj && Array.isArray(sj.members)) fetchedRemote.push(...sj.members);
+              const shardList = manJson.shards || [];
+              for (let i = 0; i < shardList.length; i += 4) {
+                const batch = shardList.slice(i, i + 4);
+                const results = await Promise.all(batch.map(async (sh) => {
+                  const bSha = shaByPath[sh.path];
+                  if (!bSha) return [];
+                  const bRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${bSha}`, { headers });
+                  if (!bRes.ok) return [];
+                  const sj = decodeB64Json((await bRes.json()).content || '');
+                  return (sj && Array.isArray(sj.members)) ? sj.members : [];
+                }));
+                results.forEach(ms => fetchedRemote.push(...ms));
               }
               if (fetchedRemote.length) prevFullMembers = fetchedRemote;
               serverVersion = manVersion;
             }
           } catch (e) { /* fail भए तल data.json base प्रयोग हुन्छ */ }
         }
-        if (!cloudObj && cur.sha && !prevFullMembers) {
-          // data.json 1MB भन्दा ठूलो भए Contents API ले content दिँदैन — Blob API बाट लिने (scale mode मा fallback मात्र)
-          const blobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${cur.sha}`, { headers });
-          if (blobRes.ok) {
-            const blobJson = await blobRes.json();
-            remoteB64 = String(blobJson.content || '').replace(/\s/g, '');
-            cloudObj = decodeB64Json(remoteB64);
+        if (!cloudObj && !prevFullMembers) {
+          // Manifest/shard बाट base नआए मात्र data.json fallback लिने
+          const curRes2 = await fetch(`https://api.github.com/repos/${repo}/contents/data.json`, { headers });
+          if (curRes2.ok) {
+            const cur2 = await curRes2.json();
+            remoteB64 = String(cur2.content || '').replace(/\s/g, '');
+            if (remoteB64) cloudObj = decodeB64Json(remoteB64);
             if (cloudObj) serverVersion = cloudObj.version || serverVersion;
+            if (!cloudObj && cur2.sha) {
+              // data.json 1MB भन्दा ठूलो भए Contents API ले content दिँदैन — Blob API बाट लिने
+              const blobRes = await fetch(`https://api.github.com/repos/${repo}/git/blobs/${cur2.sha}`, { headers });
+              if (blobRes.ok) {
+                const blobJson = await blobRes.json();
+                remoteB64 = String(blobJson.content || '').replace(/\s/g, '');
+                cloudObj = decodeB64Json(remoteB64);
+                if (cloudObj) serverVersion = cloudObj.version || serverVersion;
+              }
+            }
           }
+          if (!cloudObj && !prevFullMembers) throw new Error('Server data पाइएन — Save रोकियो (data हराउँदैन)');
         }
         const remoteMembersRaw = prevFullMembers || ((cloudObj && Array.isArray(cloudObj.members)) ? cloudObj.members : []);
         const remoteMembers = (() => {
@@ -2166,6 +2186,34 @@
           (remoteMembersRaw || []).forEach(rm => { if (!seen.has(rm.ID)) { seen.add(rm.ID); out.push(rm); } });
           return out;
         })();
+        // Duplicate ID collision repair: stale tab ले बनाएको नयाँ ID remote मा अर्कै person सँग ठोक्किएमा
+        // local नयाँ member लाई नयाँ ID दिने (remote person हराउँदैन)
+        const reassignedIds = [];
+        {
+          const snapshotIds = new Set();
+          try { shardCache.forEach(ms => (ms || []).forEach(m => snapshotIds.add(m.ID))); } catch (e) {}
+          const remoteById = new Map(remoteMembers.map(rm => [rm.ID, rm]));
+          let maxIdNum = 0;
+          const scanMax = (list) => (list || []).forEach(m => { const mm = /^M-(\d+)$/i.exec(m.ID || ''); if (mm) maxIdNum = Math.max(maxIdNum, parseInt(mm[1], 10)); });
+          scanMax(members); scanMax(remoteMembers);
+          members.forEach(m => {
+            const isNewLocal = snapshotIds.size ? !snapshotIds.has(m.ID) : (m.ID === window._editedMemberId);
+            if (!isNewLocal) return;
+            const rm = remoteById.get(m.ID);
+            if (!rm) return;
+            const samePerson = (rm['पूरा नाम'] || '') === (m['पूरा नाम'] || '') && (rm['Parent ID'] || '') === (m['Parent ID'] || '');
+            if (samePerson) return;
+            const oldId = m.ID;
+            maxIdNum++;
+            const newId = 'M-' + String(maxIdNum).padStart(3, '0');
+            members.forEach(c => { if (c['Parent ID'] === oldId) c['Parent ID'] = newId; });
+            m.ID = newId;
+            m['सदस्य आईडी'] = newId;
+            if (window._editedMemberId === oldId) window._editedMemberId = newId;
+            if (Array.isArray(window._pendingAddIds)) window._pendingAddIds = window._pendingAddIds.map(x => x === oldId ? newId : x);
+            reassignedIds.push(`${oldId} → ${newId}`);
+          });
+        }
         window._cloudMembersBackup = remoteMembers.length ? remoteMembers : members;
         const localById = {};
         members.forEach(m => { localById[m.ID] = m; });
@@ -2266,7 +2314,7 @@
           loadedShardGens.add(g);
         });
         cloudManifestShards = shards.map(s => ({ gen: s.gen, path: s.path, count: s.count }));
-        showToast(lang === 'ne' ? 'Save भयो! Backup सहित सबैलाई देखिनेछ।' : 'Saved with backup — visible to everyone!');
+        showToast((lang === 'ne' ? 'Save भयो! Backup सहित सबैलाई देखिनेछ।' : 'Saved with backup — visible to everyone!') + (reassignedIds.length ? (lang === 'ne' ? ` (Duplicate ID रोक्न ID परिवर्तन: ${reassignedIds.join(', ')})` : ` (ID changed to avoid duplicate: ${reassignedIds.join(', ')})`) : ''), reassignedIds.length ? 10000 : 3500);
         return true;
       } catch (e) {
         let msg = e.message;
