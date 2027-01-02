@@ -1714,6 +1714,14 @@
     let cloudManifestShards = [];
     let loadedShardGens = new Set();
     let shardCache = new Map();
+    // Save merge को base snapshot (deep clone) — form edit हरूले members objects mutate गर्दा
+    // shardCache सँग aliasing भएर changed-shard detection बिग्रने bug रोक्न
+    let shardSnapshot = null;
+    function snapshotShardCache() {
+      const snap = new Map();
+      shardCache.forEach((ms, g) => snap.set(g, JSON.parse(JSON.stringify(ms || []))));
+      shardSnapshot = snap;
+    }
 
     async function fetchShard(gen) {
       if (shardCache.has(gen)) return shardCache.get(gen);
@@ -1762,6 +1770,7 @@
               members = loaded;
               cloudVersion = manifest.version || 1;
               cloudLoaded = true;
+              snapshotShardCache();
               hideCloudLoading();
               return true;
             }
@@ -1787,6 +1796,7 @@
               .sort((a, b) => a[0] - b[0])
               .map(([gen, ms]) => ({ gen, path: shardPathFor(gen), count: ms.length }));
             cloudLoaded = true;
+            snapshotShardCache();
             hideCloudLoading();
           }
         }
@@ -1800,6 +1810,7 @@
       if (!g || loadedShardGens.has(g)) return;
       const ms = await fetchShard(g);
       if (!ms) return;
+      if (shardSnapshot) shardSnapshot.set(g, JSON.parse(JSON.stringify(ms)));
       const existing = new Set(members.map(m => m.ID));
       ms.forEach(m => {
         if (!existing.has(m.ID)) members.push(m);
@@ -2121,9 +2132,10 @@
             const manJson = manRes.ok ? decodeB64Json((await manRes.json()).content || '') : null;
             const manVersion = (manJson && manJson.version) || 0;
             if (manVersion && manVersion === (cloudVersion || 0)) {
-              // Remote हाम्रो snapshot जस्तै — shardCache नै अघिल्लो अवस्था
+              // Remote हाम्रो snapshot जस्तै — snapshot (deep clone) नै अघिल्लो अवस्था
               prevFullMembers = [];
-              shardCache.forEach(ms => prevFullMembers.push(...ms));
+              const baseCache = (shardSnapshot && shardSnapshot.size) ? shardSnapshot : shardCache;
+              baseCache.forEach(ms => prevFullMembers.push(...ms));
               serverVersion = manVersion;
             } else if (manJson && Array.isArray(manJson.shards)) {
               // अर्को device ले save गरेको छ — सबै shards Blob API बाट fresh लिने
@@ -2191,7 +2203,7 @@
         const reassignedIds = [];
         {
           const snapshotIds = new Set();
-          try { shardCache.forEach(ms => (ms || []).forEach(m => snapshotIds.add(m.ID))); } catch (e) {}
+          try { const snapSrc = (shardSnapshot && shardSnapshot.size) ? shardSnapshot : shardCache; snapSrc.forEach(ms => (ms || []).forEach(m => snapshotIds.add(m.ID))); } catch (e) {}
           const remoteById = new Map(remoteMembers.map(rm => [rm.ID, rm]));
           let maxIdNum = 0;
           const scanMax = (list) => (list || []).forEach(m => { const mm = /^M-(\d+)$/i.exec(m.ID || ''); if (mm) maxIdNum = Math.max(maxIdNum, parseInt(mm[1], 10)); });
@@ -2313,6 +2325,7 @@
           shardCache.get(g).push(m);
           loadedShardGens.add(g);
         });
+        snapshotShardCache();
         cloudManifestShards = shards.map(s => ({ gen: s.gen, path: s.path, count: s.count }));
         showToast((lang === 'ne' ? 'Save भयो! Backup सहित सबैलाई देखिनेछ।' : 'Saved with backup — visible to everyone!') + (reassignedIds.length ? (lang === 'ne' ? ` (Duplicate ID रोक्न ID परिवर्तन: ${reassignedIds.join(', ')})` : ` (ID changed to avoid duplicate: ${reassignedIds.join(', ')})`) : ''), reassignedIds.length ? 10000 : 3500);
         return true;
